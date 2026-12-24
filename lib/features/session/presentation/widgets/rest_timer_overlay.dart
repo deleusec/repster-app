@@ -149,7 +149,7 @@ class RestTimerOverlay extends StatelessWidget {
                         Text(
                           _display,
                           style: TextStyle(
-                            color: onSurface,
+                            color: _isOver ? scheme.glow : onSurface,
                             fontSize: _displaySize,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -4,
@@ -305,7 +305,9 @@ class RestTimerOverlay extends StatelessWidget {
                                             Text(
                                               _display,
                                               style: TextStyle(
-                                                color: onSurface,
+                                                color: _isOver
+                                                    ? scheme.glow
+                                                    : onSurface,
                                                 fontSize: 30,
                                                 fontWeight: FontWeight.w800,
                                                 letterSpacing: -1.5,

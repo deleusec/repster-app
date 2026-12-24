@@ -13,15 +13,14 @@ import 'package:repster/shared/widgets/pressable.dart';
 /// exactly identical.
 const double _restActionHeight = 56;
 
-/// Colour of a rest that has run out, set apart from the rose countdown.
-const Color _overtimeColor = AppColors.accentAmber;
+const Duration _switchDuration = Duration(milliseconds: 300);
 
 /// Rest overlay: full-screen ring (with ± adjustments) or a minimized pill at
 /// the bottom. Driven by the screen (the countdown is computed screen-side from
 /// the state).
 ///
-/// Once time is up the overlay stays: [seconds] goes negative and the timer
-/// counts the overrun in amber, under a "rest over" label.
+/// Once time is up the overlay stays: the ring is spent and the number keeps
+/// counting below zero, under a "rest over" label.
 class RestTimerOverlay extends StatelessWidget {
   const RestTimerOverlay({
     required this.seconds,
@@ -49,17 +48,41 @@ class RestTimerOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return minimized ? _buildMini(context) : _buildFull(context);
+    return Positioned.fill(
+      child: AnimatedSwitcher(
+        duration: _switchDuration,
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        layoutBuilder: (current, previous) => Stack(
+          fit: StackFit.expand,
+          children: [...previous, if (current != null) current],
+        ),
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: ScaleTransition(
+            // Both views grow from and shrink toward the pill's spot.
+            alignment: Alignment.bottomCenter,
+            scale: Tween<double>(begin: 0.96, end: 1).animate(animation),
+            child: child,
+          ),
+        ),
+        child: minimized
+            ? KeyedSubtree(
+                key: const ValueKey('mini'),
+                child: _buildMini(context),
+              )
+            : KeyedSubtree(
+                key: const ValueKey('full'),
+                child: _buildFull(context),
+              ),
+      ),
+    );
   }
 
   bool get _isOver => seconds <= 0;
 
-  /// Countdown share while time is left, then the overrun as a share of the
-  /// planned rest.
-  double get _progress {
-    if (!_isOver) return total > 0 ? (seconds / total).clamp(0, 1) : 0;
-    return total > 0 ? (-seconds / total).clamp(0, 1) : 1;
-  }
+  double get _progress =>
+      !_isOver && total > 0 ? (seconds / total).clamp(0, 1) : 0;
 
   String get _display => seconds < 0 ? '\u2212${-seconds}' : '$seconds';
 
@@ -80,8 +103,7 @@ class RestTimerOverlay extends StatelessWidget {
   Widget _buildFull(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final onSurface = scheme.onSurface;
-    final accent = _isOver ? _overtimeColor : scheme.glow;
-    return Positioned.fill(
+    return SizedBox.expand(
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
         child: ColoredBox(
@@ -95,20 +117,24 @@ class RestTimerOverlay extends StatelessWidget {
                 children: [
                   Column(
                     children: [
-                      Text(
-                        _title,
-                        style: TextStyle(
-                          color: accent,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 3,
+                      AnimatedSwitcher(
+                        duration: _switchDuration,
+                        child: Text(
+                          _title,
+                          key: ValueKey(_title),
+                          style: TextStyle(
+                            color: scheme.glow,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 3,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),
                       Container(
                         width: 24,
                         height: 1,
-                        color: accent.withValues(alpha: 0.4),
+                        color: scheme.glow.withValues(alpha: 0.4),
                       ),
                     ],
                   ),
@@ -116,7 +142,6 @@ class RestTimerOverlay extends StatelessWidget {
                     startedAt: startedAt,
                     totalSeconds: total,
                     color: scheme.glow,
-                    overtimeColor: _overtimeColor,
                     trackColor: onSurface.withValues(alpha: 0.1),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -124,7 +149,7 @@ class RestTimerOverlay extends StatelessWidget {
                         Text(
                           _display,
                           style: TextStyle(
-                            color: _isOver ? _overtimeColor : onSurface,
+                            color: onSurface,
                             fontSize: _displaySize,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -4,
@@ -198,177 +223,181 @@ class RestTimerOverlay extends StatelessWidget {
   Widget _buildMini(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final onSurface = scheme.onSurface;
-    return Positioned(
-      left: 16,
-      right: 16,
-      bottom: MediaQuery.paddingOf(context).bottom + 80,
-      // Shadow on the outer box; GlassSurface handles the blur + tint.
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadius.xxl),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.55),
-              blurRadius: 40,
-              spreadRadius: -8,
-              offset: const Offset(0, 12),
-            ),
-          ],
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          0,
+          16,
+          MediaQuery.paddingOf(context).bottom + 80,
         ),
-        child: GlassSurface(
-          borderRadius: BorderRadius.circular(AppRadius.xxl),
-          child: Material(
-            type: MaterialType.transparency,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 12, 12),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Pressable(
-                          onTap: onExpand,
-                          scale: 1,
-                          child: Row(
-                            children: [
-                              CountdownRing(
-                                startedAt: startedAt,
-                                totalSeconds: total,
-                                color: scheme.glow,
-                                overtimeColor: _overtimeColor,
-                                trackColor: onSurface.withValues(alpha: 0.1),
-                                size: 46,
-                                stroke: 3.5,
-                                glow: true,
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      _title,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: _isOver
-                                            ? _overtimeColor
-                                            : onSurface.withValues(alpha: 0.5),
-                                        fontSize: 9,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: 2,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      alignment: Alignment.centerLeft,
-                                      child: Row(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.baseline,
-                                        textBaseline: TextBaseline.alphabetic,
-                                        children: [
-                                          Text(
-                                            _display,
-                                            style: TextStyle(
-                                              color: _isOver
-                                                  ? _overtimeColor
-                                                  : onSurface,
-                                              fontSize: 30,
-                                              fontWeight: FontWeight.w800,
-                                              letterSpacing: -1.5,
-                                              height: 1,
-                                            ),
-                                          ),
-                                          Text(
-                                            's',
-                                            style: TextStyle(
-                                              color: onSurface.withValues(
-                                                alpha: 0.5,
-                                              ),
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
+        // Shadow on the outer box; GlassSurface handles the blur + tint.
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.xxl),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.55),
+                blurRadius: 40,
+                spreadRadius: -8,
+                offset: const Offset(0, 12),
+              ),
+            ],
+          ),
+          child: GlassSurface(
+            borderRadius: BorderRadius.circular(AppRadius.xxl),
+            child: Material(
+              type: MaterialType.transparency,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 12, 12),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Pressable(
+                            onTap: onExpand,
+                            scale: 1,
+                            child: Row(
+                              children: [
+                                CountdownRing(
+                                  startedAt: startedAt,
+                                  totalSeconds: total,
+                                  color: scheme.glow,
+                                  trackColor: onSurface.withValues(alpha: 0.1),
+                                  size: 46,
+                                  stroke: 3.5,
+                                  glow: true,
                                 ),
-                              ),
-                              const SizedBox(width: 8),
-                              Icon(
-                                LucideIcons.chevronUp,
-                                size: 14,
-                                color: onSurface.withValues(alpha: 0.4),
-                              ),
-                            ],
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        _title,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: _isOver
+                                              ? scheme.glow
+                                              : onSurface.withValues(
+                                                  alpha: 0.5,
+                                                ),
+                                          fontSize: 9,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 2,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        alignment: Alignment.centerLeft,
+                                        child: Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.baseline,
+                                          textBaseline: TextBaseline.alphabetic,
+                                          children: [
+                                            Text(
+                                              _display,
+                                              style: TextStyle(
+                                                color: onSurface,
+                                                fontSize: 30,
+                                                fontWeight: FontWeight.w800,
+                                                letterSpacing: -1.5,
+                                                height: 1,
+                                              ),
+                                            ),
+                                            Text(
+                                              's',
+                                              style: TextStyle(
+                                                color: onSurface.withValues(
+                                                  alpha: 0.5,
+                                                ),
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Icon(
+                                  LucideIcons.chevronUp,
+                                  size: 14,
+                                  color: onSurface.withValues(alpha: 0.4),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                      Container(
-                        width: 1,
-                        height: 44,
-                        color: onSurface.withValues(alpha: 0.1),
-                        margin: const EdgeInsets.symmetric(horizontal: 12),
-                      ),
-                      Pressable(
-                        onTap: onSkip,
-                        haptic: true,
-                        child: Container(
+                        Container(
+                          width: 1,
                           height: 44,
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: scheme.primary,
-                            borderRadius: BorderRadius.circular(AppRadius.xl),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                _primaryIcon,
-                                size: 15,
-                                color: scheme.onPrimary,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                _primaryLabel,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
+                          color: onSurface.withValues(alpha: 0.1),
+                          margin: const EdgeInsets.symmetric(horizontal: 12),
+                        ),
+                        Pressable(
+                          onTap: onSkip,
+                          haptic: true,
+                          child: Container(
+                            height: 44,
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: scheme.primary,
+                              borderRadius: BorderRadius.circular(AppRadius.xl),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  _primaryIcon,
+                                  size: 15,
                                   color: scheme.onPrimary,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 6),
+                                Text(
+                                  _primaryLabel,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: scheme.onPrimary,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                SizedBox(
-                  height: 2.5,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        flex: (_progress * 1000).round(),
-                        child: ColoredBox(
-                          color: _isOver ? _overtimeColor : scheme.glow,
+                  SizedBox(
+                    height: 2.5,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          flex: (_progress * 1000).round(),
+                          child: ColoredBox(color: scheme.glow),
                         ),
-                      ),
-                      Expanded(
-                        flex: 1000 - (_progress * 1000).round(),
-                        child: ColoredBox(
-                          color: onSurface.withValues(alpha: 0.1),
+                        Expanded(
+                          flex: 1000 - (_progress * 1000).round(),
+                          child: ColoredBox(
+                            color: onSurface.withValues(alpha: 0.1),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

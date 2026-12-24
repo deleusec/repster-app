@@ -78,13 +78,50 @@ void main() {
           ),
         ),
       );
-      await tester.pump(const Duration(milliseconds: 50));
+      // Past the full ↔ pill cross-fade, when both views are built.
+      await tester.pump(const Duration(milliseconds: 400));
       expect(tester.takeException(), isNull, reason: 'minimized=$minimized');
       expect(find.text('\u221212'), findsOneWidget);
       expect(find.text(t.session.rest.overtime), findsOneWidget);
       expect(find.text(t.session.rest.resume), findsOneWidget);
       expect(find.text(t.session.rest.skip), findsNothing);
     }
+  });
+
+  testWidgets('the rest pill lets taps through to the session', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var taps = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Stack(
+            children: [
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => taps++,
+                ),
+              ),
+              RestTimerOverlay(
+                seconds: 45,
+                total: 90,
+                startedAt: DateTime.now(),
+                minimized: true,
+                onSkip: () {},
+                onExtend: (_) {},
+                onMinimize: () {},
+                onExpand: () {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tapAt(const Offset(195, 200));
+    expect(taps, 1);
   });
 
   testWidgets('exercise timer overlay lays out', (tester) async {

@@ -86,8 +86,10 @@
   },
   "rest": {
     "title": "RÉCUPÉRATION",
+    "overtime": "RÉCUP TERMINÉE",
     "sec": "SEC",
     "skip": "Passer",
+    "resume": "OK",
     "minimize": "Réduire"
   },
   "set": {

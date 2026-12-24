@@ -62,11 +62,12 @@ class _SessionScreenState extends ConsumerState<SessionScreen>
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   Timer? _ticker;
   int _elapsed = 0;
-  int _restRemaining = 0;
-  bool _restMinimized = false;
+
+  /// Start of the rest shown as the pill; any other rest opens full screen.
+  DateTime? _minimizedRest;
   bool _bootstrapped = false;
   bool _restSoundFired = false;
-  DateTime? _lastRestStart;
+  bool _restEndHandled = false;
   DateTime? _notifiedRestEnd;
   ({int exIdx, int setIdx})? _timerSet;
 
@@ -107,11 +108,8 @@ class _SessionScreenState extends ConsumerState<SessionScreen>
   /// double.
   @override
   void didChangeAppLifecycleState(AppLifecycleState lifecycle) {
-    final state = ref.read(liveSessionControllerProvider);
-    if (!state.isResting || state.restStartedAt == null) return;
-    final endsAt = state.restStartedAt!.add(
-      Duration(seconds: state.restTotalSeconds),
-    );
+    final endsAt = ref.read(liveSessionControllerProvider).restEndsAt;
+    if (endsAt == null) return;
     switch (lifecycle) {
       case AppLifecycleState.paused:
       case AppLifecycleState.hidden:
@@ -130,6 +128,9 @@ class _SessionScreenState extends ConsumerState<SessionScreen>
     }
   }
 
+  bool _isRestMinimized(LiveSessionState state) =>
+      state.isResting && _minimizedRest == state.restStartedAt;
+
   /// Removes the lock-screen rest notification, if any is showing.
   void _cancelRestNotification() {
     if (_notifiedRestEnd == null) return;
@@ -142,47 +143,43 @@ class _SessionScreenState extends ConsumerState<SessionScreen>
     final state = ref.read(liveSessionControllerProvider);
     final session = state.session;
     if (session == null) return;
+    final now = DateTime.now();
     // Active time, not wall clock: the displayed clock must be the duration
     // that will be saved, freeze included.
-    final elapsed = state.activeSecondsAt(DateTime.now());
+    final elapsed = state.activeSecondsAt(now);
 
-    var remaining = 0;
-    if (state.isResting && state.restStartedAt != null) {
-      final since = DateTime.now().difference(state.restStartedAt!).inSeconds;
-      remaining = state.restTotalSeconds - since;
-      if (state.restStartedAt != _lastRestStart) {
-        _lastRestStart = state.restStartedAt;
-        _restSoundFired = false;
-        _restMinimized = false;
+    final endsAt = state.restEndsAt;
+    if (endsAt != null) {
+      // Mirror the rest on the lock screen. `endsAt` changes on +30s, which
+      // updates the same notification in place; its native countdown goes
+      // below zero once the rest runs out, like the overlay.
+      if (endsAt != _notifiedRestEnd) {
+        _notifiedRestEnd = endsAt;
+        _restNotifier.show(endsAt: endsAt);
       }
-      if (remaining <= 0) {
-        remaining = 0;
+      if (state.restSecondsLeftAt(now) > 0) {
+        // Re-armed while time is left, so a finished rest extended with +30s
+        // ends again.
+        _restSoundFired = false;
+        _restEndHandled = false;
+      } else {
         if (!_restSoundFired) {
           _restSoundFired = true;
           ref.read(sessionAudioProvider).restEnd();
         }
-        _cancelRestNotification();
-        _ctl.skipRest();
-      } else {
-        // Mirror the countdown on the lock screen. `endsAt` changes on +30s,
-        // which updates the same notification in place.
-        final endsAt = state.restStartedAt!.add(
-          Duration(seconds: state.restTotalSeconds),
-        );
-        if (endsAt != _notifiedRestEnd) {
-          _notifiedRestEnd = endsAt;
-          _restNotifier.show(endsAt: endsAt);
+        if (!_restEndHandled) {
+          _restEndHandled = true;
+          // The overrun keeps counting in the pill, out of the way of the
+          // next set.
+          _minimizedRest = state.restStartedAt;
+          _ctl.endRestCountdown();
         }
       }
     } else {
-      _lastRestStart = null;
       _cancelRestNotification();
     }
 
-    setState(() {
-      _elapsed = elapsed;
-      _restRemaining = remaining;
-    });
+    setState(() => _elapsed = elapsed);
   }
 
   // ── lastPerfs key / refetch after swap / variant / add ─────────────────────
@@ -512,7 +509,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen>
                   16,
                   8,
                   16,
-                  state.isResting && _restMinimized ? 176 : 16,
+                  _isRestMinimized(state) ? 176 : 16,
                 ),
                 child: currentBlock == null
                     ? const SizedBox.shrink()
@@ -544,14 +541,15 @@ class _SessionScreenState extends ConsumerState<SessionScreen>
         ),
         if (state.isResting)
           RestTimerOverlay(
-            seconds: _restRemaining,
+            seconds: state.restSecondsLeftAt(DateTime.now()),
             total: state.restTotalSeconds,
             startedAt: state.restStartedAt ?? DateTime.now(),
-            minimized: _restMinimized,
+            minimized: _isRestMinimized(state),
             onSkip: _ctl.skipRest,
             onExtend: _ctl.extendRest,
-            onMinimize: () => setState(() => _restMinimized = true),
-            onExpand: () => setState(() => _restMinimized = false),
+            onMinimize: () =>
+                setState(() => _minimizedRest = state.restStartedAt),
+            onExpand: () => setState(() => _minimizedRest = null),
           ),
         if (_timerSet != null) _buildTimerOverlay(session, scheme),
       ],

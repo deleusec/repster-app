@@ -2093,11 +2093,17 @@ class Translations$session$rest$en {
 	/// en: 'REST'
 	String get title => 'REST';
 
+	/// en: 'REST OVER'
+	String get overtime => 'REST OVER';
+
 	/// en: 'SEC'
 	String get sec => 'SEC';
 
 	/// en: 'Skip'
 	String get skip => 'Skip';
+
+	/// en: 'OK'
+	String get resume => 'OK';
 
 	/// en: 'Minimize'
 	String get minimize => 'Minimize';
@@ -4078,8 +4084,10 @@ extension on Translations {
 			'session.timer.go' => 'GO',
 			'session.timer.stop' => 'Stop',
 			'session.rest.title' => 'REST',
+			'session.rest.overtime' => 'REST OVER',
 			'session.rest.sec' => 'SEC',
 			'session.rest.skip' => 'Skip',
+			'session.rest.resume' => 'OK',
 			'session.rest.minimize' => 'Minimize',
 			'session.set.addSet' => 'Add a set',
 			'session.set.setLabel' => ({required Object n}) => 'Set ${n}',

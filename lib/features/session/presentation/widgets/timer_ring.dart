@@ -8,6 +8,9 @@ import 'package:flutter/scheduler.dart';
 /// one-second steps. This gives a perfectly smooth sweep, an instant reset when
 /// a new rest starts, and correct behavior after extending (+/- seconds). Used
 /// by the rest timer.
+///
+/// With an [overtimeColor], the ring does not stay empty once time is up: it
+/// fills again in that colour, one full lap per [totalSeconds] of overrun.
 class CountdownRing extends StatefulWidget {
   const CountdownRing({
     required this.startedAt,
@@ -17,6 +20,7 @@ class CountdownRing extends StatefulWidget {
     this.size = 220,
     this.stroke = 10,
     this.glow = false,
+    this.overtimeColor,
     this.child,
     super.key,
   });
@@ -28,6 +32,7 @@ class CountdownRing extends StatefulWidget {
   final double size;
   final double stroke;
   final bool glow;
+  final Color? overtimeColor;
   final Widget? child;
 
   @override
@@ -37,15 +42,15 @@ class CountdownRing extends StatefulWidget {
 class _CountdownRingState extends State<CountdownRing>
     with SingleTickerProviderStateMixin {
   late final Ticker _ticker;
-  double _progress = 1;
+  ({double progress, bool over}) _ring = (progress: 1, over: false);
 
   @override
   void initState() {
     super.initState();
-    _progress = _compute();
+    _ring = _compute();
     _ticker = createTicker((_) {
-      final p = _compute();
-      if (p != _progress) setState(() => _progress = p);
+      final r = _compute();
+      if (r != _ring) setState(() => _ring = r);
     })..start();
   }
 
@@ -55,12 +60,17 @@ class _CountdownRingState extends State<CountdownRing>
     super.dispose();
   }
 
-  double _compute() {
-    if (widget.totalSeconds <= 0) return 0;
+  ({double progress, bool over}) _compute() {
+    final total = widget.totalSeconds;
     final elapsed =
         DateTime.now().difference(widget.startedAt).inMilliseconds / 1000.0;
-    final remaining = widget.totalSeconds - elapsed;
-    return (remaining / widget.totalSeconds).clamp(0.0, 1.0);
+    final remaining = total - elapsed;
+    if (remaining > 0) {
+      return (progress: (remaining / total).clamp(0.0, 1.0), over: false);
+    }
+    if (widget.overtimeColor == null) return (progress: 0, over: false);
+    if (total <= 0) return (progress: 1, over: true);
+    return (progress: (-remaining / total).clamp(0.0, 1.0), over: true);
   }
 
   @override
@@ -74,8 +84,8 @@ class _CountdownRingState extends State<CountdownRing>
           CustomPaint(
             size: Size(widget.size, widget.size),
             painter: _RingPainter(
-              progress: _progress,
-              color: widget.color,
+              progress: _ring.progress,
+              color: _ring.over ? widget.overtimeColor! : widget.color,
               trackColor: widget.trackColor,
               stroke: widget.stroke,
               glow: widget.glow,

@@ -78,6 +78,19 @@ class LiveSessionState with _$LiveSessionState {
     return bankedSeconds + (span > 0 ? span : 0);
   }
 
+  /// When the current rest is due to end, `null` outside rest.
+  DateTime? get restEndsAt => isResting
+      ? restStartedAt?.add(Duration(seconds: restTotalSeconds))
+      : null;
+
+  /// Whole seconds left in the current rest as of [now]. Zero or below once
+  /// the rest has run out: the overrun, as a negative count.
+  int restSecondsLeftAt(DateTime now) {
+    final start = restStartedAt;
+    if (!isResting || start == null) return 0;
+    return restTotalSeconds - now.difference(start).inSeconds;
+  }
+
   /// What saving the session would write back to its template.
   List<TemplateChange> get templateChanges => pendingTemplateChanges(
     session?.exercises ?? const [],

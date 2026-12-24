@@ -13,9 +13,15 @@ import 'package:repster/shared/widgets/pressable.dart';
 /// exactly identical.
 const double _restActionHeight = 56;
 
+/// Colour of a rest that has run out, set apart from the rose countdown.
+const Color _overtimeColor = AppColors.accentAmber;
+
 /// Rest overlay: full-screen ring (with ± adjustments) or a minimized pill at
 /// the bottom. Driven by the screen (the countdown is computed screen-side from
 /// the state).
+///
+/// Once time is up the overlay stays: [seconds] goes negative and the timer
+/// counts the overrun in amber, under a "rest over" label.
 class RestTimerOverlay extends StatelessWidget {
   const RestTimerOverlay({
     required this.seconds,
@@ -29,6 +35,7 @@ class RestTimerOverlay extends StatelessWidget {
     super.key,
   });
 
+  /// Seconds left; zero or negative once the rest has run out.
   final int seconds;
   final int total;
 
@@ -45,11 +52,35 @@ class RestTimerOverlay extends StatelessWidget {
     return minimized ? _buildMini(context) : _buildFull(context);
   }
 
-  double get _progress => total > 0 ? (seconds / total).clamp(0, 1) : 0;
+  bool get _isOver => seconds <= 0;
+
+  /// Countdown share while time is left, then the overrun as a share of the
+  /// planned rest.
+  double get _progress {
+    if (!_isOver) return total > 0 ? (seconds / total).clamp(0, 1) : 0;
+    return total > 0 ? (-seconds / total).clamp(0, 1) : 1;
+  }
+
+  String get _display => seconds < 0 ? '\u2212${-seconds}' : '$seconds';
+
+  double get _displaySize => switch (seconds.abs()) {
+    < 100 => 88,
+    < 1000 => 64,
+    _ => 48,
+  };
+
+  String get _title => _isOver ? t.session.rest.overtime : t.session.rest.title;
+
+  IconData get _primaryIcon =>
+      _isOver ? LucideIcons.check : LucideIcons.skipForward;
+
+  String get _primaryLabel =>
+      _isOver ? t.session.rest.resume : t.session.rest.skip;
 
   Widget _buildFull(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final onSurface = scheme.onSurface;
+    final accent = _isOver ? _overtimeColor : scheme.glow;
     return Positioned.fill(
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
@@ -65,9 +96,9 @@ class RestTimerOverlay extends StatelessWidget {
                   Column(
                     children: [
                       Text(
-                        t.session.rest.title,
+                        _title,
                         style: TextStyle(
-                          color: scheme.glow,
+                          color: accent,
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 3,
@@ -77,7 +108,7 @@ class RestTimerOverlay extends StatelessWidget {
                       Container(
                         width: 24,
                         height: 1,
-                        color: scheme.glow.withValues(alpha: 0.4),
+                        color: accent.withValues(alpha: 0.4),
                       ),
                     ],
                   ),
@@ -85,15 +116,16 @@ class RestTimerOverlay extends StatelessWidget {
                     startedAt: startedAt,
                     totalSeconds: total,
                     color: scheme.glow,
+                    overtimeColor: _overtimeColor,
                     trackColor: onSurface.withValues(alpha: 0.1),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          '$seconds',
+                          _display,
                           style: TextStyle(
-                            color: onSurface,
-                            fontSize: seconds.toString().length <= 2 ? 88 : 64,
+                            color: _isOver ? _overtimeColor : onSurface,
+                            fontSize: _displaySize,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -4,
                             height: 1,
@@ -132,8 +164,8 @@ class RestTimerOverlay extends StatelessWidget {
                         children: [
                           Expanded(
                             child: _RestAction(
-                              icon: LucideIcons.skipForward,
-                              label: t.session.rest.skip,
+                              icon: _primaryIcon,
+                              label: _primaryLabel,
                               background: scheme.primary,
                               foreground: scheme.onPrimary,
                               onTap: onSkip,
@@ -204,6 +236,7 @@ class RestTimerOverlay extends StatelessWidget {
                                 startedAt: startedAt,
                                 totalSeconds: total,
                                 color: scheme.glow,
+                                overtimeColor: _overtimeColor,
                                 trackColor: onSurface.withValues(alpha: 0.1),
                                 size: 46,
                                 stroke: 3.5,
@@ -216,43 +249,51 @@ class RestTimerOverlay extends StatelessWidget {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      t.session.rest.title,
+                                      _title,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                        color: onSurface.withValues(alpha: 0.5),
+                                        color: _isOver
+                                            ? _overtimeColor
+                                            : onSurface.withValues(alpha: 0.5),
                                         fontSize: 9,
                                         fontWeight: FontWeight.w700,
                                         letterSpacing: 2,
                                       ),
                                     ),
                                     const SizedBox(height: 4),
-                                    Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.baseline,
-                                      textBaseline: TextBaseline.alphabetic,
-                                      children: [
-                                        Text(
-                                          '$seconds',
-                                          style: TextStyle(
-                                            color: onSurface,
-                                            fontSize: 30,
-                                            fontWeight: FontWeight.w800,
-                                            letterSpacing: -1.5,
-                                            height: 1,
-                                          ),
-                                        ),
-                                        Text(
-                                          's',
-                                          style: TextStyle(
-                                            color: onSurface.withValues(
-                                              alpha: 0.5,
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.centerLeft,
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.baseline,
+                                        textBaseline: TextBaseline.alphabetic,
+                                        children: [
+                                          Text(
+                                            _display,
+                                            style: TextStyle(
+                                              color: _isOver
+                                                  ? _overtimeColor
+                                                  : onSurface,
+                                              fontSize: 30,
+                                              fontWeight: FontWeight.w800,
+                                              letterSpacing: -1.5,
+                                              height: 1,
                                             ),
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w600,
                                           ),
-                                        ),
-                                      ],
+                                          Text(
+                                            's',
+                                            style: TextStyle(
+                                              color: onSurface.withValues(
+                                                alpha: 0.5,
+                                              ),
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -288,13 +329,13 @@ class RestTimerOverlay extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                LucideIcons.skipForward,
+                                _primaryIcon,
                                 size: 15,
                                 color: scheme.onPrimary,
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                t.session.rest.skip,
+                                _primaryLabel,
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
@@ -314,7 +355,9 @@ class RestTimerOverlay extends StatelessWidget {
                     children: [
                       Expanded(
                         flex: (_progress * 1000).round(),
-                        child: ColoredBox(color: scheme.glow),
+                        child: ColoredBox(
+                          color: _isOver ? _overtimeColor : scheme.glow,
+                        ),
                       ),
                       Expanded(
                         flex: 1000 - (_progress * 1000).round(),

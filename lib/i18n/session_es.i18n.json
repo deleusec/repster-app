@@ -86,8 +86,10 @@
   },
   "rest": {
     "title": "DESCANSO",
+    "overtime": "FIN DESCANSO",
     "sec": "SEG",
     "skip": "Saltar",
+    "resume": "OK",
     "minimize": "Minimizar"
   },
   "set": {

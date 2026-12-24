@@ -86,8 +86,10 @@
   },
   "rest": {
     "title": "RECUPERO",
+    "overtime": "FINE RECUPERO",
     "sec": "SEC",
     "skip": "Salta",
+    "resume": "OK",
     "minimize": "Riduci"
   },
   "set": {

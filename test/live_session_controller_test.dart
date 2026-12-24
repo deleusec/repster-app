@@ -534,6 +534,40 @@ void main() {
         reason: 'skipping a rest is an action: it must mark activity and sync',
       );
     });
+
+    test('endRestCountdown lands on restReturnTo but stays in rest', () async {
+      final (c, ctl) = await _boot(
+        _session([
+          _ex('e1', 'A', supersetGroupId: 'g', supersetPosition: 0),
+          _ex('e2', 'B', supersetGroupId: 'g', supersetPosition: 1),
+        ]),
+        currentExerciseIndex: 1,
+      );
+      ctl
+        ..completeSet(1, 0)
+        ..endRestCountdown();
+      final s = _state(c);
+      expect(s.isResting, isTrue, reason: 'the overrun keeps showing');
+      expect(s.currentExerciseIndex, 0);
+      expect(s.restReturnTo, isNull);
+
+      ctl.skipRest();
+      expect(_state(c).currentExerciseIndex, 0);
+    });
+
+    test('restSecondsLeftAt goes negative once the rest runs out', () {
+      final start = DateTime(2026, 12, 24, 10);
+      final s = LiveSessionState.empty.copyWith(
+        isResting: true,
+        restStartedAt: start,
+        restTotalSeconds: 90,
+      );
+      expect(s.restSecondsLeftAt(start.add(const Duration(seconds: 30))), 60);
+      expect(s.restSecondsLeftAt(start.add(const Duration(seconds: 90))), 0);
+      expect(s.restSecondsLeftAt(start.add(const Duration(seconds: 102))), -12);
+      expect(s.restEndsAt, start.add(const Duration(seconds: 90)));
+      expect(LiveSessionState.empty.restEndsAt, isNull);
+    });
   });
 
   group('variants', () {

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:repster/features/session/application/session_audio.dart';
 import 'package:repster/features/session/presentation/widgets/exercise_timer_overlay.dart';
 import 'package:repster/features/session/presentation/widgets/rest_timer_overlay.dart';
+import 'package:repster/i18n/translations.g.dart';
 
 Widget _host(Widget child) => MaterialApp(
   home: Scaffold(body: Stack(children: [const SizedBox.expand(), child])),
@@ -36,7 +37,7 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    for (final s in [90, 45, 0]) {
+    for (final s in [90, 45, 0, -12, -1250]) {
       await tester.pumpWidget(
         _host(
           RestTimerOverlay(
@@ -53,6 +54,36 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 50));
       expect(tester.takeException(), isNull, reason: 'seconds=$s');
+    }
+  });
+
+  testWidgets('rest overlay counts the overrun once time is up', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final minimized in [false, true]) {
+      await tester.pumpWidget(
+        _host(
+          RestTimerOverlay(
+            seconds: -12,
+            total: 90,
+            startedAt: DateTime.now().subtract(const Duration(seconds: 102)),
+            minimized: minimized,
+            onSkip: () {},
+            onExtend: (_) {},
+            onMinimize: () {},
+            onExpand: () {},
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(tester.takeException(), isNull, reason: 'minimized=$minimized');
+      expect(find.text('\u221212'), findsOneWidget);
+      expect(find.text(t.session.rest.overtime), findsOneWidget);
+      expect(find.text(t.session.rest.resume), findsOneWidget);
+      expect(find.text(t.session.rest.skip), findsNothing);
     }
   });
 

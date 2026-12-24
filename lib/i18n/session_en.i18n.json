@@ -86,8 +86,10 @@
   },
   "rest": {
     "title": "REST",
+    "overtime": "REST OVER",
     "sec": "SEC",
     "skip": "Skip",
+    "resume": "OK",
     "minimize": "Minimize"
   },
   "set": {

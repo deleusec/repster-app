@@ -86,8 +86,10 @@
   },
   "rest": {
     "title": "PAUSE",
+    "overtime": "PAUSE VORBEI",
     "sec": "SEK",
     "skip": "Überspringen",
+    "resume": "OK",
     "minimize": "Verkleinern"
   },
   "set": {

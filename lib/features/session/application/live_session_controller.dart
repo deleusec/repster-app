@@ -650,6 +650,15 @@ class LiveSessionController extends AutoDisposeNotifier<LiveSessionState> {
     _scheduleSync();
   }
 
+  /// Rest time is up: lands on the exercise the block wants next, but stays in
+  /// rest so the overlay keeps counting the overrun until the user moves on.
+  void endRestCountdown() {
+    final target = state.restReturnTo;
+    if (!state.isResting || target == null) return;
+    state = state.copyWith(currentExerciseIndex: target, restReturnTo: null);
+    _scheduleSync();
+  }
+
   void extendRest(int seconds) {
     if (!state.isResting) return;
     final next = (state.restTotalSeconds + seconds).clamp(0, 24 * 3600);

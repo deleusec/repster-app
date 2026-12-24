@@ -1456,8 +1456,10 @@ class _Translations$session$rest$de extends Translations$session$rest$en {
 
 	// Translations
 	@override String get title => 'PAUSE';
+	@override String get overtime => 'PAUSE VORBEI';
 	@override String get sec => 'SEK';
 	@override String get skip => 'Überspringen';
+	@override String get resume => 'OK';
 	@override String get minimize => 'Verkleinern';
 }
 
@@ -2905,8 +2907,10 @@ extension on TranslationsDe {
 			'session.timer.go' => 'LOS',
 			'session.timer.stop' => 'Stopp',
 			'session.rest.title' => 'PAUSE',
+			'session.rest.overtime' => 'PAUSE VORBEI',
 			'session.rest.sec' => 'SEK',
 			'session.rest.skip' => 'Überspringen',
+			'session.rest.resume' => 'OK',
 			'session.rest.minimize' => 'Verkleinern',
 			'session.set.addSet' => 'Satz hinzufügen',
 			'session.set.setLabel' => ({required Object n}) => 'Satz ${n}',

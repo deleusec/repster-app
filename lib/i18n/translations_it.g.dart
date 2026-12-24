@@ -1456,8 +1456,10 @@ class _Translations$session$rest$it extends Translations$session$rest$en {
 
 	// Translations
 	@override String get title => 'RECUPERO';
+	@override String get overtime => 'FINE RECUPERO';
 	@override String get sec => 'SEC';
 	@override String get skip => 'Salta';
+	@override String get resume => 'OK';
 	@override String get minimize => 'Riduci';
 }
 
@@ -2905,8 +2907,10 @@ extension on TranslationsIt {
 			'session.timer.go' => 'VIA',
 			'session.timer.stop' => 'Ferma',
 			'session.rest.title' => 'RECUPERO',
+			'session.rest.overtime' => 'FINE RECUPERO',
 			'session.rest.sec' => 'SEC',
 			'session.rest.skip' => 'Salta',
+			'session.rest.resume' => 'OK',
 			'session.rest.minimize' => 'Riduci',
 			'session.set.addSet' => 'Aggiungi una serie',
 			'session.set.setLabel' => ({required Object n}) => 'Serie ${n}',

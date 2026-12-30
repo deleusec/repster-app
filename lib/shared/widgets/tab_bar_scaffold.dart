@@ -164,7 +164,8 @@ class _TabItem extends StatelessWidget {
                 const SizedBox(height: 2),
                 AnimatedDefaultTextStyle(
                   duration: _TabBar.transition,
-                  style: TextStyle(
+                  // Replaces the ambient style, so it has to start from it.
+                  style: DefaultTextStyle.of(context).style.copyWith(
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.25,

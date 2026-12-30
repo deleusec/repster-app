@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:repster/core/router/routes.dart';
 import 'package:repster/core/theme/app_colors.dart';
 import 'package:repster/core/theme/app_text.dart';
+import 'package:repster/core/units/weight_unit_scope.dart';
 import 'package:repster/features/dashboard/application/dashboard_controller.dart';
 import 'package:repster/features/exercises/application/exercises_search.dart';
 import 'package:repster/features/exercises/domain/catalog_exercise.dart';
@@ -792,7 +793,7 @@ class _BottomBar extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  formatTonnage(tonnage),
+                  formatTonnage(tonnage, context.weightUnit),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppText.statValue.copyWith(

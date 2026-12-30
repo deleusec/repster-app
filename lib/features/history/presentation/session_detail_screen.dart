@@ -6,6 +6,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:repster/core/theme/app_colors.dart';
 import 'package:repster/core/theme/app_surfaces.dart';
+import 'package:repster/core/units/weight_unit.dart';
+import 'package:repster/core/units/weight_unit_scope.dart';
 import 'package:repster/features/history/application/history_controller.dart';
 import 'package:repster/features/history/presentation/widgets/edit_session_sheet.dart';
 import 'package:repster/features/session/domain/workout_exercise.dart';
@@ -116,7 +118,7 @@ class _BodyState extends ConsumerState<_Body> {
                 child: _StatTile(
                   icon: LucideIcons.dumbbell,
                   label: t.history.detail.tonnage,
-                  value: formatTonnage(session.tonnageKg),
+                  value: formatTonnage(session.tonnageKg, context.weightUnit),
                   color: AppColors.accentEmerald,
                 ),
               ),
@@ -289,7 +291,7 @@ class _ExerciseCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          _summary(done.length, isTime),
+                          _summary(done.length, isTime, context.weightUnit),
                           style: TextStyle(
                             fontSize: 12,
                             color: onSurface.withValues(alpha: 0.5),
@@ -310,14 +312,14 @@ class _ExerciseCard extends StatelessWidget {
     );
   }
 
-  String _summary(int count, bool isTime) {
+  String _summary(int count, bool isTime, WeightUnit unit) {
     final sets = t.history.detail.setsCount(n: count);
     if (isTime) {
       return '$sets · ${formatHoldDuration(exercise.holdTime)}';
     }
     final volume = exercise.tonnage;
     if (volume <= 0) return '$sets · ${t.history.detail.bodyweight}';
-    return '$sets · ${formatTonnage(volume)}';
+    return '$sets · ${formatTonnage(volume, unit)}';
   }
 }
 
@@ -338,6 +340,7 @@ class _SetTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isTime = exercise.isTimeBased;
+    final unit = context.weightUnit;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -362,7 +365,11 @@ class _SetTable extends StatelessWidget {
         // Data rows
         for (final s in sets) ...[
           _Divider(scheme.hairline),
-          _Row(cells: isTime ? _timeCells(scheme, s) : _weightCells(scheme, s)),
+          _Row(
+            cells: isTime
+                ? _timeCells(scheme, s, unit)
+                : _weightCells(scheme, s, unit),
+          ),
         ],
         // Subtotal
         _Divider(scheme.hairline),
@@ -380,7 +387,7 @@ class _SetTable extends StatelessWidget {
             _TextCell(
               isTime
                   ? formatHoldDuration(exercise.holdTime)
-                  : formatTonnage(exercise.tonnage),
+                  : formatTonnage(exercise.tonnage, unit),
               flex: isTime ? _flexB : _flexB + _flexC,
               color: isTime ? AppColors.accentBlue : AppColors.accentEmerald,
               weight: FontWeight.w700,
@@ -392,7 +399,7 @@ class _SetTable extends StatelessWidget {
     );
   }
 
-  List<Widget> _weightCells(ColorScheme scheme, WorkoutSet s) {
+  List<Widget> _weightCells(ColorScheme scheme, WorkoutSet s, WeightUnit unit) {
     final onSurface = scheme.onSurface;
     final volume = s.actualReps * s.weight;
     return [
@@ -402,9 +409,9 @@ class _SetTable extends StatelessWidget {
         color: onSurface.withValues(alpha: 0.5),
       ),
       _TextCell('${s.actualReps}', flex: _flexA, weight: FontWeight.w600),
-      _TextCell(_load(s.weight), flex: _flexB, weight: FontWeight.w600),
+      _TextCell(_load(s.weight, unit), flex: _flexB, weight: FontWeight.w600),
       _TextCell(
-        volume <= 0 ? '–' : formatTonnage(volume),
+        volume <= 0 ? '–' : formatTonnage(volume, unit),
         flex: _flexC,
         color: volume <= 0
             ? onSurface.withValues(alpha: 0.35)
@@ -414,7 +421,7 @@ class _SetTable extends StatelessWidget {
     ];
   }
 
-  List<Widget> _timeCells(ColorScheme scheme, WorkoutSet s) {
+  List<Widget> _timeCells(ColorScheme scheme, WorkoutSet s, WeightUnit unit) {
     final onSurface = scheme.onSurface;
     final secs = s.actualSeconds ?? s.targetSeconds ?? 0;
     return [
@@ -428,12 +435,12 @@ class _SetTable extends StatelessWidget {
         flex: _flexA,
         weight: FontWeight.w600,
       ),
-      _TextCell(_load(s.weight), flex: _flexB, weight: FontWeight.w600),
+      _TextCell(_load(s.weight, unit), flex: _flexB, weight: FontWeight.w600),
     ];
   }
 
-  String _load(double weight) =>
-      weight == 0 ? t.session.bw : '${formatWeight(weight)} kg';
+  String _load(double weight, WeightUnit unit) =>
+      weight == 0 ? t.session.bw : formatLoad(weight, unit);
 }
 
 class _Row extends StatelessWidget {

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'package:repster/core/units/weight_unit.dart';
+import 'package:repster/core/units/weight_unit_scope.dart';
 import 'package:repster/features/session/domain/exercise_history.dart';
 import 'package:repster/i18n/translations.g.dart';
 import 'package:repster/shared/util/format.dart';
@@ -167,7 +169,7 @@ class _SetRow extends StatelessWidget {
           ),
         ),
         Text(
-          _value(),
+          _value(context.weightUnit),
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -178,13 +180,13 @@ class _SetRow extends StatelessWidget {
     );
   }
 
-  String _value() {
+  String _value(WeightUnit unit) {
     if (set.seconds != null) {
       final dur = formatHoldDuration(set.seconds ?? 0);
-      return set.weight > 0 ? '$dur · ${formatWeight(set.weight)} kg' : dur;
+      return set.weight > 0 ? '$dur · ${formatLoad(set.weight, unit)}' : dur;
     }
     if (set.weight > 0) {
-      return '${set.reps} × ${formatWeight(set.weight)} kg';
+      return '${set.reps} × ${formatLoad(set.weight, unit)}';
     }
     return '${set.reps} × ${t.session.bw}';
   }

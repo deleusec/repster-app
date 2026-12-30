@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:repster/core/theme/app_colors.dart';
 import 'package:repster/core/theme/app_text.dart';
+import 'package:repster/core/units/weight_unit_scope.dart';
 import 'package:repster/features/dashboard/domain/workout_session_summary.dart';
 import 'package:repster/i18n/translations.g.dart';
 import 'package:repster/shared/util/format.dart';
@@ -51,7 +52,7 @@ class RecentSessionCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                formatTonnage(summary.totalTonnageKg),
+                formatTonnage(summary.totalTonnageKg, context.weightUnit),
                 style: AppText.statValue.copyWith(
                   fontSize: 16,
                   color: AppColors.accentEmerald,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:repster/core/theme/app_colors.dart';
 import 'package:repster/core/theme/app_surfaces.dart';
 import 'package:repster/core/theme/app_text.dart';
+import 'package:repster/core/units/weight_unit_scope.dart';
 import 'package:repster/features/dashboard/domain/weekly_stats.dart';
 import 'package:repster/i18n/translations.g.dart';
 import 'package:repster/shared/util/format.dart';
@@ -35,7 +36,7 @@ class WeeklyStatsPanel extends StatelessWidget {
           _Rule(color: scheme.hairline),
           Expanded(
             child: _Figure(
-              value: formatTonnage(stats.volumeThisWeekKg),
+              value: formatTonnage(stats.volumeThisWeekKg, context.weightUnit),
               label: t.dashboard.stats.volumeWeek,
               color: stats.volumeThisWeekKg > 0
                   ? AppColors.accentEmerald

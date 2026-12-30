@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:repster/core/theme/app_colors.dart';
 import 'package:repster/core/theme/app_surfaces.dart';
+import 'package:repster/core/units/weight_unit_scope.dart';
 import 'package:repster/features/stats/domain/stats_data.dart';
 import 'package:repster/i18n/translations.g.dart';
 import 'package:repster/shared/util/format.dart';
@@ -375,13 +376,13 @@ class _Chart extends StatelessWidget {
           children: [
             _Stat(
               label: t.stats.exercise.oneRmMax,
-              value: '${best.estimatedOneRm.round()} kg',
+              value: formatRoundLoad(best.estimatedOneRm, context.weightUnit),
               color: scheme.glow,
             ),
             const SizedBox(width: 20),
             _Stat(
               label: t.stats.exercise.bestLoad,
-              value: '${formatWeight(best.topWeight)} kg',
+              value: formatLoad(best.topWeight, context.weightUnit),
               color: AppColors.accentEmerald,
             ),
           ],
@@ -402,7 +403,7 @@ class _Chart extends StatelessWidget {
                   getTooltipItems: (touched) => [
                     for (final t in touched)
                       LineTooltipItem(
-                        '${t.y.round()} kg',
+                        formatRoundLoad(t.y, context.weightUnit),
                         TextStyle(
                           color: onSurface,
                           fontSize: 12,

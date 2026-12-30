@@ -113,7 +113,7 @@
     "modifiedWas": "Geändert · nur dieses Training (war: {{name}})",
     "completedBadge": "✓ Fertig",
     "totalHeld": "Gesamt gehalten: {{value}}",
-    "exerciseVolume": "Übungsvolumen: {{value}} kg",
+    "exerciseVolume": "Übungsvolumen: {{value}}",
     "lastTimeLabel": "Letztes Mal",
     "otherWorkout": "anderes Workout",
     "targetWasReps": "Ziel war {{n}} Wdh.",
@@ -140,7 +140,7 @@
   "weight": {
     "bodyweight": "Körpergewicht",
     "confirmBodyweight": "Bestätigen — Körpergewicht",
-    "confirmKg": "Bestätigen — {{value}} kg"
+    "confirm": "Bestätigen — {{value}}"
   },
   "search": {
     "hint": "Übung suchen…",

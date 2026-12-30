@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:repster/core/theme/app_colors.dart';
 import 'package:repster/core/theme/app_surfaces.dart';
 import 'package:repster/core/theme/app_text.dart';
+import 'package:repster/core/units/weight_unit_scope.dart';
 import 'package:repster/features/profile/domain/profile_stats.dart';
 import 'package:repster/i18n/translations.g.dart';
 import 'package:repster/shared/util/format.dart';
@@ -37,7 +38,7 @@ class ProfileStatsRow extends StatelessWidget {
               icon: LucideIcons.trendingUp,
               tint: AppColors.accentEmerald,
               label: t.profile.stats.tonnage,
-              value: formatTonnage(stats.totalTonnageKg),
+              value: formatTonnage(stats.totalTonnageKg, context.weightUnit),
             ),
           ),
           Container(width: 1, height: 40, color: divider),

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:repster/core/logging/app_logger.dart';
+import 'package:repster/core/units/weight_unit.dart';
 import 'package:repster/features/auth/data/auth_repository.dart';
 import 'package:repster/features/auth/domain/auth_user.dart';
 import 'package:repster/features/auth/domain/auth_user_goal.dart';
@@ -100,6 +101,7 @@ class AuthController extends AsyncNotifier<AuthUser?> {
     String? avatarUrl,
     double? heightCm,
     double? weightKg,
+    WeightUnit? weightUnit,
     DateTime? birthdate,
     AuthUserGoal? goal,
     bool clearAvatar = false,
@@ -111,6 +113,7 @@ class AuthController extends AsyncNotifier<AuthUser?> {
       if (clearAvatar) 'avatar': null,
       if (heightCm != null) 'height': heightCm,
       if (weightKg != null) 'weight': weightKg,
+      if (weightUnit != null) kWeightUnitMetaKey: weightUnit.name,
       if (birthdate != null)
         'birthdate': birthdate.toIso8601String().substring(0, 10),
       if (goal != null) 'goal': goal.toMetadataValue(),

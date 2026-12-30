@@ -6,11 +6,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:repster/core/error/humanize_error.dart';
 import 'package:repster/core/theme/app_colors.dart';
 import 'package:repster/core/theme/app_surfaces.dart';
+import 'package:repster/core/units/weight_unit.dart';
 import 'package:repster/features/auth/application/auth_controller.dart';
 import 'package:repster/features/auth/domain/auth_user.dart';
 import 'package:repster/features/auth/domain/auth_user_goal.dart';
 import 'package:repster/features/auth/presentation/goal_l10n.dart';
 import 'package:repster/i18n/translations.g.dart';
+import 'package:repster/shared/util/format.dart';
 import 'package:repster/shared/widgets/app_button.dart';
 import 'package:repster/shared/widgets/app_text_field.dart';
 import 'package:repster/shared/widgets/app_toast.dart';
@@ -20,8 +22,11 @@ import 'package:repster/shared/widgets/section_label.dart';
 
 /// Profile edit sheet: name, bio, body metrics and goal.
 class ProfileEditForm extends ConsumerStatefulWidget {
-  const ProfileEditForm({required this.user, super.key});
+  const ProfileEditForm({required this.user, required this.unit, super.key});
   final AuthUser user;
+
+  /// Unit the body weight is shown and typed in.
+  final WeightUnit unit;
 
   @override
   ConsumerState<ProfileEditForm> createState() => _EditFormState();
@@ -33,6 +38,7 @@ class _EditFormState extends ConsumerState<ProfileEditForm> {
   late final TextEditingController _bioCtl;
   late final TextEditingController _heightCtl;
   late final TextEditingController _weightCtl;
+  late final String _initialWeight;
   DateTime? _birthdate;
   AuthUserGoal? _goal;
   bool _saving = false;
@@ -47,9 +53,11 @@ class _EditFormState extends ConsumerState<ProfileEditForm> {
     _heightCtl = TextEditingController(
       text: u.heightCm == null ? '' : u.heightCm.toString(),
     );
-    _weightCtl = TextEditingController(
-      text: u.weightKg == null ? '' : u.weightKg.toString(),
-    );
+    final weightKg = u.weightKg;
+    _initialWeight = weightKg == null
+        ? ''
+        : formatWeight(weightKg, widget.unit);
+    _weightCtl = TextEditingController(text: _initialWeight);
     _birthdate = u.birthdate;
     _goal = u.goal;
   }
@@ -88,7 +96,7 @@ class _EditFormState extends ConsumerState<ProfileEditForm> {
             fullName: trimmed.isEmpty ? null : trimmed,
             bio: _bioCtl.text.trim(),
             heightCm: double.tryParse(_heightCtl.text.replaceAll(',', '.')),
-            weightKg: double.tryParse(_weightCtl.text.replaceAll(',', '.')),
+            weightKg: _typedWeightKg(),
             birthdate: _birthdate,
             goal: _goal,
           );
@@ -102,6 +110,13 @@ class _EditFormState extends ConsumerState<ProfileEditForm> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  /// `null` when untouched, so saving something else never rounds it.
+  double? _typedWeightKg() {
+    if (_weightCtl.text == _initialWeight) return null;
+    final typed = double.tryParse(_weightCtl.text.replaceAll(',', '.'));
+    return typed == null ? null : widget.unit.toKg(typed);
   }
 
   String? _validateName(String? v) {
@@ -126,7 +141,15 @@ class _EditFormState extends ConsumerState<ProfileEditForm> {
     if (s.isEmpty) return null;
     final n = double.tryParse(s.replaceAll(',', '.'));
     if (n == null) return t.profile.editForm.validation.invalidNumber;
-    if (n < 30 || n > 350) return t.profile.editForm.validation.weightRange;
+    final min = widget.unit.fromKg(30).ceil();
+    final max = widget.unit.fromKg(350).floor();
+    if (n < min || n > max) {
+      return t.profile.editForm.validation.weightRange(
+        min: min,
+        max: max,
+        unit: widget.unit.symbol,
+      );
+    }
     return null;
   }
 
@@ -196,7 +219,9 @@ class _EditFormState extends ConsumerState<ProfileEditForm> {
                 Expanded(
                   child: AppTextField(
                     controller: _weightCtl,
-                    label: t.profile.editForm.fields.weight,
+                    label: t.profile.editForm.fields.weight(
+                      unit: widget.unit.symbol,
+                    ),
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),

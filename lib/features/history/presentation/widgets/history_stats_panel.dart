@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:repster/core/theme/app_colors.dart';
 import 'package:repster/core/theme/app_surfaces.dart';
 import 'package:repster/core/theme/app_text.dart';
+import 'package:repster/core/units/weight_unit_scope.dart';
 import 'package:repster/features/history/domain/history_stats.dart';
 import 'package:repster/i18n/translations.g.dart';
 import 'package:repster/shared/util/format.dart';
@@ -37,7 +38,7 @@ class HistoryStatsPanel extends StatelessWidget {
           Expanded(
             child: _Stat(
               icon: LucideIcons.trendingUp,
-              value: formatTonnage(stats.totalTonnageKg),
+              value: formatTonnage(stats.totalTonnageKg, context.weightUnit),
               label: t.history.panel.volume,
               tint: AppColors.accentEmerald,
               valueColor: AppColors.accentEmerald,

@@ -32,7 +32,7 @@
     "step3Title": "Quelques infos",
     "optional": "Optionnel",
     "step3Subtitle": "Pour des recommandations plus précises.",
-    "weightHint": "Poids (kg)",
+    "weightHint": "Poids ({{unit}})",
     "heightHint": "Taille (cm)",
     "birthdate": "Date de naissance",
     "submit": "C'est parti !",

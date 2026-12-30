@@ -8,11 +8,13 @@ import 'package:repster/core/router/routes.dart';
 import 'package:repster/core/theme/app_colors.dart';
 import 'package:repster/core/theme/app_surfaces.dart';
 import 'package:repster/core/theme/app_text.dart';
+import 'package:repster/core/units/weight_unit_scope.dart';
 import 'package:repster/features/auth/application/auth_controller.dart';
 import 'package:repster/features/auth/domain/auth_user.dart';
 import 'package:repster/features/auth/presentation/goal_l10n.dart';
 import 'package:repster/features/history/application/history_controller.dart';
 import 'package:repster/features/settings/presentation/widgets/language_picker_sheet.dart';
+import 'package:repster/features/settings/presentation/widgets/weight_unit_picker_sheet.dart';
 import 'package:repster/features/templates/application/programs_controller.dart';
 import 'package:repster/i18n/translations.g.dart';
 import 'package:repster/shared/animation/staggered_list.dart';
@@ -127,6 +129,13 @@ class SettingsScreen extends ConsumerWidget {
                   tint: AppColors.accentBlue,
                   label: t.settings.rows.language,
                   onTap: () => showLanguagePicker(context),
+                ),
+                _SettingsRow(
+                  icon: LucideIcons.weight,
+                  tint: AppColors.accentEmerald,
+                  label: t.settings.rows.weightUnit,
+                  hint: context.weightUnit.symbol,
+                  onTap: () => showWeightUnitPicker(context),
                 ),
                 _SettingsRow(
                   icon: LucideIcons.shield,

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:repster/core/theme/app_colors.dart';
+import 'package:repster/core/units/weight_unit_scope.dart';
 import 'package:repster/features/session/application/live_session_controller.dart';
 import 'package:repster/features/session/domain/last_perf.dart';
 import 'package:repster/features/session/domain/workout_exercise.dart';
@@ -163,7 +164,9 @@ class ExerciseView extends ConsumerWidget {
         );
       }
     } else if (ex.tonnage > 0) {
-      label = t.session.exercise.exerciseVolume(value: ex.tonnage.round());
+      label = t.session.exercise.exerciseVolume(
+        value: formatRoundLoad(ex.tonnage, context.weightUnit),
+      );
     }
     if (label == null) return const SizedBox.shrink();
     return Padding(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:repster/core/theme/app_colors.dart';
+import 'package:repster/core/units/weight_unit_scope.dart';
 import 'package:repster/features/stats/domain/stats_data.dart';
 import 'package:repster/i18n/translations.g.dart';
 import 'package:repster/shared/util/format.dart';
@@ -47,7 +48,7 @@ class WeeklyVolumeChart extends StatelessWidget {
                         touchTooltipData: BarTouchTooltipData(
                           getTooltipColor: (_) => scheme.surfaceContainerHigh,
                           getTooltipItem: (group, _, rod, _) => BarTooltipItem(
-                            formatTonnage(rod.toY),
+                            formatTonnage(rod.toY, context.weightUnit),
                             TextStyle(
                               color: onSurface,
                               fontSize: 12,

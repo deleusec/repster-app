@@ -2,31 +2,34 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:repster/core/theme/app_colors.dart';
+import 'package:repster/core/units/weight_unit.dart';
+import 'package:repster/core/units/weight_unit_scope.dart';
 import 'package:repster/i18n/translations.g.dart';
+import 'package:repster/shared/util/format.dart';
 import 'package:repster/shared/widgets/app_drawer_sheet.dart';
 
-/// "Ruler" weight picker (0 to 200 kg in 0.1 steps): a scrollable horizontal
-/// ruler with a center needle, snapping to the tenth, manual entry, fine
-/// adjustment buttons and bodyweight ("PC") at 0. Returns the confirmed weight
-/// or `null`.
+/// "Ruler" weight picker, graduated in the user's unit: a scrollable horizontal
+/// ruler with a center needle, manual entry to the tenth, fine adjustment
+/// buttons and bodyweight ("PC") at 0. Takes [value] and returns the confirmed
+/// weight in kilograms, or `null`.
 Future<double?> showWeightRulerPicker(
   BuildContext context, {
   required double value,
 }) {
+  final unit = context.weightUnit;
   return showGlassSheet<double>(
     context,
-    builder: (_) => _WeightRulerSheet(initial: value),
+    builder: (_) => _WeightRulerSheet(initialKg: value, unit: unit),
   );
 }
 
 const double _tickW = 8;
-const int _totalTicks = 2001; // 0.0 to 200.0 in 0.1 steps
-const double _maxKg = 200;
 
 class _WeightRulerSheet extends StatefulWidget {
-  const _WeightRulerSheet({required this.initial});
+  const _WeightRulerSheet({required this.initialKg, required this.unit});
 
-  final double initial;
+  final double initialKg;
+  final WeightUnit unit;
 
   @override
   State<_WeightRulerSheet> createState() => _WeightRulerSheetState();
@@ -37,15 +40,22 @@ class _WeightRulerSheetState extends State<_WeightRulerSheet> {
   late double _value;
   bool _editing = false;
   late final TextEditingController _input;
-  bool _programmatic = false;
+
+  /// Scroll animations started from code and still running. A counter, not a
+  /// flag: tapping a button twice cuts the first animation short, and the end
+  /// of that one must not let the second overwrite the value on its way.
+  int _animations = 0;
+
+  WeightUnit get _unit => widget.unit;
+  int get _lastTick => (_unit.max / _unit.tick).round();
+  int _tickOf(double v) => (v / _unit.tick).round();
+  double _valueAt(int tick) => _clamp(tick * _unit.tick);
 
   @override
   void initState() {
     super.initState();
-    _value = _clamp(widget.initial);
-    _scroll = ScrollController(
-      initialScrollOffset: (_value * 10).round() * _tickW,
-    );
+    _value = _clamp(_unit.fromKg(widget.initialKg));
+    _scroll = ScrollController(initialScrollOffset: _tickOf(_value) * _tickW);
     _input = TextEditingController();
   }
 
@@ -57,51 +67,65 @@ class _WeightRulerSheetState extends State<_WeightRulerSheet> {
   }
 
   double _clamp(double v) =>
-      double.parse(v.clamp(0, _maxKg).toStringAsFixed(1));
+      double.parse(v.clamp(0, _unit.max).toStringAsFixed(1));
 
   void _onScroll() {
-    if (_programmatic) return;
-    final idx = ((_scroll.offset) / _tickW).round().clamp(0, _totalTicks - 1);
-    final v = double.parse((idx * 0.1).toStringAsFixed(1));
+    if (_animations > 0) return;
+    final idx = (_scroll.offset / _tickW).round().clamp(0, _lastTick);
+    final v = _valueAt(idx);
     if (v != _value) {
-      // Tick on whole kilos only (not every 0.1 subdivision).
-      if (idx % 10 == 0) HapticFeedback.selectionClick();
+      // Tick on whole units only, not on every subdivision.
+      if (idx % _tickOf(1) == 0) HapticFeedback.selectionClick();
       setState(() => _value = v);
     }
   }
 
   Future<void> _snap() async {
-    final idx = (_scroll.offset / _tickW).round().clamp(0, _totalTicks - 1);
+    // A typed or converted load can sit between two graduations: only a drag
+    // rounds it to the ruler.
+    if (_animations > 0) return;
+    final idx = (_scroll.offset / _tickW).round().clamp(0, _lastTick);
     final target = idx * _tickW;
     if ((_scroll.offset - target).abs() > 0.5) {
-      _programmatic = true;
-      await _scroll.animateTo(
-        target,
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOutCubic,
-      );
-      _programmatic = false;
+      await _animateTo(target, 220, Curves.easeOutCubic);
       if (!mounted) return;
       // Only when the snap actually pulled, so it never doubles the per-tick
       // clicks from `_onScroll`.
       await HapticFeedback.lightImpact();
       if (!mounted) return;
     }
-    setState(() => _value = double.parse((idx * 0.1).toStringAsFixed(1)));
+    if (_animations > 0) return;
+    setState(() => _value = _valueAt(idx));
   }
 
-  Future<void> _jumpTo(double v) async {
-    _programmatic = true;
-    await _scroll.animateTo(
-      (v * 10).round() * _tickW,
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOut,
-    );
-    _programmatic = false;
+  Future<void> _jumpTo(double v) =>
+      _animateTo(_tickOf(v) * _tickW, 200, Curves.easeOut);
+
+  Future<void> _animateTo(double offset, int ms, Curve curve) async {
+    _animations++;
+    try {
+      await _scroll.animateTo(
+        offset,
+        duration: Duration(milliseconds: ms),
+        curve: curve,
+      );
+    } finally {
+      _animations--;
+    }
   }
+
+  /// The load in kilograms. Untouched, it comes back exactly as it was given:
+  /// 60 kg reads 132.3 lb, which would convert back to 60.01.
+  double get _resultKg => _value == _unit.fromKg(widget.initialKg)
+      ? widget.initialKg
+      : _unit.toKg(_value);
 
   void _adjust(double delta) {
-    final next = _clamp(_value + delta);
+    final onRuler = (_tickOf(_value) * _unit.tick - _value).abs() < 0.01;
+    // From a converted load (132.3 lb), go to the next one a bar can take.
+    final next = onRuler
+        ? _clamp(_value + delta)
+        : _clamp((_value / delta).ceil() * delta);
     if (next != _value) HapticFeedback.selectionClick();
     setState(() => _value = next);
     _jumpTo(next);
@@ -126,6 +150,7 @@ class _WeightRulerSheetState extends State<_WeightRulerSheet> {
     final scheme = Theme.of(context).colorScheme;
     final onSurface = scheme.onSurface;
     final isPC = _value == 0;
+    final (fine, coarse) = _unit.steps;
 
     return SafeArea(
       top: false,
@@ -210,8 +235,9 @@ class _WeightRulerSheetState extends State<_WeightRulerSheet> {
                             ),
                             padding: EdgeInsets.symmetric(horizontal: half),
                             itemExtent: _tickW,
-                            itemCount: _totalTicks,
-                            itemBuilder: (_, i) => _Tick(index: i),
+                            itemCount: _lastTick + 1,
+                            itemBuilder: (_, i) =>
+                                _Tick(index: i, perUnit: _tickOf(1)),
                           ),
                         ),
                       ),
@@ -271,19 +297,19 @@ class _WeightRulerSheetState extends State<_WeightRulerSheet> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 children: [
-                  for (final step in const [
-                    (-5.0, '−5 kg'),
-                    (-0.5, '−0.5'),
-                    (0.5, '+0.5'),
-                    (5.0, '+5 kg'),
-                  ]) ...[
+                  for (final (i, step) in [
+                    (-coarse, '−${formatDecimal(coarse)} ${_unit.symbol}'),
+                    (-fine, '−${formatDecimal(fine)}'),
+                    (fine, '+${formatDecimal(fine)}'),
+                    (coarse, '+${formatDecimal(coarse)} ${_unit.symbol}'),
+                  ].indexed) ...[
+                    if (i > 0) const SizedBox(width: 8),
                     Expanded(
                       child: _StepButton(
                         label: step.$2,
                         onTap: () => _adjust(step.$1),
                       ),
                     ),
-                    if (step != const (5.0, '+5 kg')) const SizedBox(width: 8),
                   ],
                 ],
               ),
@@ -294,7 +320,7 @@ class _WeightRulerSheetState extends State<_WeightRulerSheet> {
               child: SizedBox(
                 width: double.infinity,
                 child: FilledButton(
-                  onPressed: () => Navigator.of(context).pop(_value),
+                  onPressed: () => Navigator.of(context).pop(_resultKg),
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
@@ -304,7 +330,9 @@ class _WeightRulerSheetState extends State<_WeightRulerSheet> {
                   child: Text(
                     isPC
                         ? t.session.weight.confirmBodyweight
-                        : t.session.weight.confirmKg(value: _value),
+                        : t.session.weight.confirm(
+                            value: '$_value ${_unit.symbol}',
+                          ),
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
@@ -343,7 +371,7 @@ class _WeightRulerSheetState extends State<_WeightRulerSheet> {
           if (!isPC) ...[
             const SizedBox(width: 8),
             Text(
-              'kg',
+              _unit.symbol,
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w600,
@@ -401,7 +429,7 @@ class _WeightRulerSheetState extends State<_WeightRulerSheet> {
         ),
         const SizedBox(width: 8),
         Text(
-          'kg',
+          _unit.symbol,
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.w600,
@@ -414,21 +442,25 @@ class _WeightRulerSheetState extends State<_WeightRulerSheet> {
 }
 
 class _Tick extends StatelessWidget {
-  const _Tick({required this.index});
+  const _Tick({required this.index, required this.perUnit});
 
   final int index;
 
+  /// Graduations in one kilogram or pound.
+  final int perUnit;
+
   @override
   Widget build(BuildContext context) {
-    final isMaj10 = index % 100 == 0;
-    final isMaj5 = !isMaj10 && index % 50 == 0;
-    final isKg = !isMaj5 && !isMaj10 && index % 10 == 0;
-    final isHalf = !isKg && !isMaj5 && !isMaj10 && index % 5 == 0;
+    final isMaj10 = index % (perUnit * 10) == 0;
+    final isMaj5 = !isMaj10 && index % (perUnit * 5) == 0;
+    final isUnit = !isMaj5 && !isMaj10 && index % perUnit == 0;
+    final isHalf =
+        !isUnit && !isMaj5 && !isMaj10 && index % (perUnit ~/ 2) == 0;
     final h = isMaj10
         ? 46.0
         : isMaj5
         ? 36.0
-        : isKg
+        : isUnit
         ? 24.0
         : isHalf
         ? 16.0
@@ -437,14 +469,14 @@ class _Tick extends StatelessWidget {
         ? const Color(0xFFE4E4E7)
         : isMaj5
         ? const Color(0xFFA1A1AA)
-        : isKg
+        : isUnit
         ? const Color(0xFF71717A)
         : isHalf
         ? const Color(0xFF52525B)
         : const Color(0xFF3F3F46);
     final w = isMaj10 || isMaj5 ? 2.0 : 1.5;
     final label = isMaj10
-        ? (index == 0 ? t.session.bw : '${index ~/ 10}')
+        ? (index == 0 ? t.session.bw : '${index ~/ perUnit}')
         : null;
 
     return Column(
@@ -458,11 +490,16 @@ class _Tick extends StatelessWidget {
           ),
         ),
         if (label != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 3),
-            child: Text(
-              label,
-              style: const TextStyle(fontSize: 9, color: Color(0xFF52525B)),
+          // Wider than a graduation, or "130" would wrap digit by digit.
+          SizedBox(
+            height: 18,
+            child: OverflowBox(
+              maxWidth: _tickW * 6,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: const TextStyle(fontSize: 9, color: Color(0xFF52525B)),
+              ),
             ),
           ),
       ],

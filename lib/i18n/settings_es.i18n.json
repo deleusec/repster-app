@@ -18,6 +18,7 @@
     "terms": "Condiciones de uso",
     "contact": "Contacto y comentarios",
     "language": "Idioma",
+    "weightUnit": "Unidad de peso",
     "changePassword": "Cambiar mi contraseña"
   },
   "soon": "Pronto",
@@ -31,5 +32,11 @@
     "title": "Idioma",
     "subtitle": "Elige el idioma de la aplicación",
     "system": "Idioma del sistema"
+  },
+  "weightUnit": {
+    "title": "Unidad de peso",
+    "kg": "Kilogramos (kg)",
+    "lb": "Libras (lb)",
+    "note": "Tus sesiones anteriores se convierten al mostrarlas. Nada cambia en tu historial."
   }
 }

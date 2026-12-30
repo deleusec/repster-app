@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'package:repster/core/units/weight_unit.dart';
 import 'package:repster/i18n/translations.g.dart';
 
 // `foldAccents` lives in core/ so `data/` can normalize names without
@@ -21,11 +22,18 @@ String formatDuration(int seconds) {
   return '${m}min';
 }
 
-/// `12.5 t`, `850 kg`, `–` when zero.
-String formatTonnage(double kg) {
+/// `12.5 t`, `850 kg`, `–` when zero. In pounds: `850 lb`, `27.6k lb` (nobody
+/// counts training volume in short tons).
+String formatTonnage(double kg, WeightUnit unit) {
   if (kg <= 0) return '–';
-  if (kg >= 1000) return '${(kg / 1000).toStringAsFixed(1)} t';
-  return '${kg.round()} kg';
+  if (unit == WeightUnit.kg) {
+    if (kg >= 1000) return '${(kg / 1000).toStringAsFixed(1)} t';
+    return '${kg.round()} kg';
+  }
+  final value = unit.fromKg(kg);
+  if (value >= 999950) return '${(value / 1000000).toStringAsFixed(1)}M lb';
+  if (value >= 10000) return '${(value / 1000).toStringAsFixed(1)}k lb';
+  return '${value.round()} lb';
 }
 
 /// At most one decimal, dropping a trailing `.0` (`8`, `8.5`, `82.5`).
@@ -33,8 +41,18 @@ String formatDecimal(double value) => value == value.roundToDouble()
     ? value.toStringAsFixed(0)
     : value.toStringAsFixed(1);
 
-/// Clean weight: integer when round (`80`), otherwise one decimal (`82.5`).
-String formatWeight(double kg) => formatDecimal(kg);
+/// Load without its unit: integer when round (`80`), otherwise one decimal
+/// (`82.5`).
+String formatWeight(double kg, WeightUnit unit) =>
+    formatDecimal(unit.fromKg(kg));
+
+/// Load with its unit: `82.5 kg`, `185 lb`.
+String formatLoad(double kg, WeightUnit unit) =>
+    '${formatWeight(kg, unit)} ${unit.symbol}';
+
+/// Load to the nearest whole unit, for estimates and totals: `104 kg`.
+String formatRoundLoad(double kg, WeightUnit unit) =>
+    '${unit.fromKg(kg).round()} ${unit.symbol}';
 
 /// Live session timer: `mm:ss` or `h:mm:ss`.
 String formatSessionTimer(int seconds) {

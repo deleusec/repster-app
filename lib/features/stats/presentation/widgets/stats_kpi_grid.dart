@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:repster/core/theme/app_colors.dart';
 import 'package:repster/core/theme/app_text.dart';
+import 'package:repster/core/units/weight_unit_scope.dart';
 import 'package:repster/features/stats/domain/stats_data.dart';
 import 'package:repster/i18n/translations.g.dart';
 import 'package:repster/shared/util/format.dart';
@@ -37,7 +38,7 @@ class StatsKpiGrid extends StatelessWidget {
               child: _KpiCard(
                 icon: LucideIcons.trendingUp,
                 label: t.stats.kpi.volume,
-                value: formatTonnage(kpis.volumeKg),
+                value: formatTonnage(kpis.volumeKg, context.weightUnit),
                 delta: kpis.volumeDelta,
                 tint: AppColors.accentEmerald,
               ),

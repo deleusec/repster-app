@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:repster/core/theme/app_colors.dart';
 import 'package:repster/core/theme/app_surfaces.dart';
 import 'package:repster/core/theme/app_text.dart';
+import 'package:repster/core/units/weight_unit_scope.dart';
 import 'package:repster/features/dashboard/domain/workout_session_summary.dart';
 import 'package:repster/i18n/translations.g.dart';
 import 'package:repster/shared/util/format.dart';
@@ -123,7 +124,7 @@ class _HistorySessionCardState extends State<HistorySessionCard> {
             const SizedBox(width: 14),
             _Metric(
               icon: LucideIcons.dumbbell,
-              value: formatTonnage(s.totalTonnageKg),
+              value: formatTonnage(s.totalTonnageKg, context.weightUnit),
               color: AppColors.accentEmerald,
             ),
             const SizedBox(width: 14),

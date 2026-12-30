@@ -113,7 +113,7 @@
     "modifiedWas": "Modificado · solo esta sesión (era: {{name}})",
     "completedBadge": "✓ Hecho",
     "totalHeld": "Total aguantado: {{value}}",
-    "exerciseVolume": "Volumen del ejercicio: {{value}} kg",
+    "exerciseVolume": "Volumen del ejercicio: {{value}}",
     "lastTimeLabel": "Última vez",
     "otherWorkout": "otra sesión",
     "targetWasReps": "buscaba {{n}} reps",
@@ -140,7 +140,7 @@
   "weight": {
     "bodyweight": "Peso corporal",
     "confirmBodyweight": "Confirmar — Peso corporal",
-    "confirmKg": "Confirmar — {{value}} kg"
+    "confirm": "Confirmar — {{value}}"
   },
   "search": {
     "hint": "Buscar un ejercicio…",

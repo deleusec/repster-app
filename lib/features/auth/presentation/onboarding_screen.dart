@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:repster/core/error/humanize_error.dart';
+import 'package:repster/core/units/weight_unit_provider.dart';
 import 'package:repster/features/auth/application/auth_controller.dart';
 import 'package:repster/features/auth/domain/auth_user_goal.dart';
 import 'package:repster/features/auth/presentation/goal_l10n.dart';
@@ -17,6 +18,7 @@ import 'package:repster/features/auth/presentation/widgets/auth_title.dart';
 import 'package:repster/features/auth/presentation/widgets/auth_tokens.dart';
 import 'package:repster/features/auth/presentation/widgets/goal_card_button.dart';
 import 'package:repster/features/auth/presentation/widgets/step_dots.dart';
+import 'package:repster/features/auth/presentation/widgets/weight_unit_toggle.dart';
 import 'package:repster/i18n/translations.g.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -85,14 +87,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Future<void> _onStep3({bool skipExtra = false}) async {
     if (_goal == null) return;
-    double? weight;
+    final unit = ref.read(weightUnitProvider);
+    double? weightKg;
     double? height;
     if (!skipExtra) {
       final w = _weightCtl.text.trim();
       final h = _heightCtl.text.trim();
       if (w.isNotEmpty) {
-        weight = double.tryParse(w.replaceAll(',', '.'));
-        if (weight == null || weight <= 0 || weight > 500) {
+        final typed = double.tryParse(w.replaceAll(',', '.'));
+        weightKg = typed == null ? null : unit.toKg(typed);
+        if (weightKg == null || weightKg <= 0 || weightKg > 500) {
           setState(() => _weightError = t.auth.onboarding.weightInvalid);
           return;
         }
@@ -115,7 +119,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           .updateProfile(
             fullName: _nameCtl.text.trim(),
             heightCm: height,
-            weightKg: weight,
+            weightKg: weightKg,
+            weightUnit: unit,
             birthdate: skipExtra ? null : _birthdate,
             goal: _goal,
           );
@@ -249,9 +254,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Widget _buildStep3() {
+    final unit = ref.watch(weightUnitProvider);
     final dateLabel = _birthdate == null
         ? t.auth.onboarding.birthdate
-        : DateFormat('d MMMM yyyy', 'fr_FR').format(_birthdate!);
+        : DateFormat('d MMMM yyyy').format(_birthdate!);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -294,15 +300,29 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
         ),
         const SizedBox(height: 24),
-        AuthInput(
-          controller: _weightCtl,
-          hint: t.auth.onboarding.weightHint,
-          prefixIcon: LucideIcons.weight,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          errorText: _weightError,
-          onChanged: (_) {
-            if (_weightError != null) setState(() => _weightError = null);
-          },
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: AuthInput(
+                controller: _weightCtl,
+                hint: t.auth.onboarding.weightHint(unit: unit.symbol),
+                prefixIcon: LucideIcons.weight,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                errorText: _weightError,
+                onChanged: (_) {
+                  if (_weightError != null) setState(() => _weightError = null);
+                },
+              ),
+            ),
+            const SizedBox(width: 8),
+            WeightUnitToggle(
+              unit: unit,
+              onChanged: ref.read(weightUnitProvider.notifier).show,
+            ),
+          ],
         ),
         const SizedBox(height: 12),
         AuthInput(

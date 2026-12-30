@@ -48,7 +48,7 @@
       "name": "Nombre / Apodo",
       "bio": "Biografía",
       "birthdate": "Fecha de nacimiento",
-      "weight": "Peso (kg)",
+      "weight": "Peso ({{unit}})",
       "height": "Altura (cm)"
     },
     "validation": {
@@ -56,7 +56,7 @@
       "nameMax": "Máximo 60 caracteres",
       "invalidNumber": "Número no válido",
       "heightRange": "Entre 80 y 260 cm",
-      "weightRange": "Entre 30 y 350 kg"
+      "weightRange": "Entre {{min}} y {{max}} {{unit}}"
     }
   }
 }

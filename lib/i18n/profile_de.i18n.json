@@ -48,7 +48,7 @@
       "name": "Name / Spitzname",
       "bio": "Bio",
       "birthdate": "Geburtsdatum",
-      "weight": "Gewicht (kg)",
+      "weight": "Gewicht ({{unit}})",
       "height": "Größe (cm)"
     },
     "validation": {
@@ -56,7 +56,7 @@
       "nameMax": "Maximal 60 Zeichen",
       "invalidNumber": "Ungültige Zahl",
       "heightRange": "Zwischen 80 und 260 cm",
-      "weightRange": "Zwischen 30 und 350 kg"
+      "weightRange": "Zwischen {{min}} und {{max}} {{unit}}"
     }
   }
 }

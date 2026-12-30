@@ -824,6 +824,7 @@ class Translations$settings$en {
 	String get version => 'Repster v1.0 · Train, progress, repeat.';
 
 	late final Translations$settings$language$en language = Translations$settings$language$en.internal(_root);
+	late final Translations$settings$weightUnit$en weightUnit = Translations$settings$weightUnit$en.internal(_root);
 }
 
 // Path: stats
@@ -998,8 +999,8 @@ class Translations$auth$onboarding$en {
 	/// en: 'For more accurate recommendations.'
 	String get step3Subtitle => 'For more accurate recommendations.';
 
-	/// en: 'Weight (kg)'
-	String get weightHint => 'Weight (kg)';
+	/// en: 'Weight ({{unit}})'
+	String weightHint({required Object unit}) => 'Weight (${unit})';
 
 	/// en: 'Height (cm)'
 	String get heightHint => 'Height (cm)';
@@ -2180,8 +2181,8 @@ class Translations$session$exercise$en {
 	/// en: 'Total held: {{value}}'
 	String totalHeld({required Object value}) => 'Total held: ${value}';
 
-	/// en: 'Exercise volume: {{value}} kg'
-	String exerciseVolume({required Object value}) => 'Exercise volume: ${value} kg';
+	/// en: 'Exercise volume: {{value}}'
+	String exerciseVolume({required Object value}) => 'Exercise volume: ${value}';
 
 	/// en: 'Last time'
 	String get lastTimeLabel => 'Last time';
@@ -2273,8 +2274,8 @@ class Translations$session$weight$en {
 	/// en: 'Confirm — Bodyweight'
 	String get confirmBodyweight => 'Confirm — Bodyweight';
 
-	/// en: 'Confirm — {{value}} kg'
-	String confirmKg({required Object value}) => 'Confirm — ${value} kg';
+	/// en: 'Confirm — {{value}}'
+	String confirm({required Object value}) => 'Confirm — ${value}';
 }
 
 // Path: session.search
@@ -2459,6 +2460,9 @@ class Translations$settings$rows$en {
 	/// en: 'Language'
 	String get language => 'Language';
 
+	/// en: 'Weight unit'
+	String get weightUnit => 'Weight unit';
+
 	/// en: 'Change my password'
 	String get changePassword => 'Change my password';
 }
@@ -2494,6 +2498,27 @@ class Translations$settings$language$en {
 
 	/// en: 'System default'
 	String get system => 'System default';
+}
+
+// Path: settings.weightUnit
+class Translations$settings$weightUnit$en {
+	Translations$settings$weightUnit$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Weight unit'
+	String get title => 'Weight unit';
+
+	/// en: 'Kilograms (kg)'
+	String get kg => 'Kilograms (kg)';
+
+	/// en: 'Pounds (lb)'
+	String get lb => 'Pounds (lb)';
+
+	/// en: 'Your past sessions are converted for display. Nothing is changed in your history.'
+	String get note => 'Your past sessions are converted for display. Nothing is changed in your history.';
 }
 
 // Path: stats.subtitle
@@ -3230,8 +3255,8 @@ class Translations$profile$editForm$fields$en {
 	/// en: 'Date of birth'
 	String get birthdate => 'Date of birth';
 
-	/// en: 'Weight (kg)'
-	String get weight => 'Weight (kg)';
+	/// en: 'Weight ({{unit}})'
+	String weight({required Object unit}) => 'Weight (${unit})';
 
 	/// en: 'Height (cm)'
 	String get height => 'Height (cm)';
@@ -3257,8 +3282,8 @@ class Translations$profile$editForm$validation$en {
 	/// en: 'Between 80 and 260 cm'
 	String get heightRange => 'Between 80 and 260 cm';
 
-	/// en: 'Between 30 and 350 kg'
-	String get weightRange => 'Between 30 and 350 kg';
+	/// en: 'Between {{min}} and {{max}} {{unit}}'
+	String weightRange({required Object min, required Object max, required Object unit}) => 'Between ${min} and ${max} ${unit}';
 }
 
 // Path: stats.range.last4Weeks
@@ -3340,7 +3365,7 @@ extension on Translations {
 			'auth.onboarding.step3Title' => 'A few details',
 			'auth.onboarding.optional' => 'Optional',
 			'auth.onboarding.step3Subtitle' => 'For more accurate recommendations.',
-			'auth.onboarding.weightHint' => 'Weight (kg)',
+			'auth.onboarding.weightHint' => ({required Object unit}) => 'Weight (${unit})',
 			'auth.onboarding.heightHint' => 'Height (cm)',
 			'auth.onboarding.birthdate' => 'Date of birth',
 			'auth.onboarding.submit' => 'Let\'s go!',
@@ -4013,13 +4038,13 @@ extension on Translations {
 			'profile.editForm.fields.name' => 'Name / Nickname',
 			'profile.editForm.fields.bio' => 'Bio',
 			'profile.editForm.fields.birthdate' => 'Date of birth',
-			'profile.editForm.fields.weight' => 'Weight (kg)',
+			'profile.editForm.fields.weight' => ({required Object unit}) => 'Weight (${unit})',
 			'profile.editForm.fields.height' => 'Height (cm)',
 			'profile.editForm.validation.nameMin' => 'At least 2 characters',
 			'profile.editForm.validation.nameMax' => '60 characters max',
 			'profile.editForm.validation.invalidNumber' => 'Invalid number',
 			'profile.editForm.validation.heightRange' => 'Between 80 and 260 cm',
-			'profile.editForm.validation.weightRange' => 'Between 30 and 350 kg',
+			'profile.editForm.validation.weightRange' => ({required Object min, required Object max, required Object unit}) => 'Between ${min} and ${max} ${unit}',
 			'session.bw' => 'BW',
 			'session.continueLabel' => 'Continue',
 			'session.error.startFailed' => 'Couldn\'t start the session.',
@@ -4107,7 +4132,7 @@ extension on Translations {
 			'session.exercise.modifiedWas' => ({required Object name}) => 'Modified · this session only (was: ${name})',
 			'session.exercise.completedBadge' => '✓ Done',
 			'session.exercise.totalHeld' => ({required Object value}) => 'Total held: ${value}',
-			'session.exercise.exerciseVolume' => ({required Object value}) => 'Exercise volume: ${value} kg',
+			'session.exercise.exerciseVolume' => ({required Object value}) => 'Exercise volume: ${value}',
 			'session.exercise.lastTimeLabel' => 'Last time',
 			'session.exercise.otherWorkout' => 'another workout',
 			'session.exercise.targetWasReps' => ({required Object n}) => 'was aiming for ${n} reps',
@@ -4126,7 +4151,7 @@ extension on Translations {
 			'session.duration.confirm' => ({required Object value}) => 'Confirm — ${value}',
 			'session.weight.bodyweight' => 'Bodyweight',
 			'session.weight.confirmBodyweight' => 'Confirm — Bodyweight',
-			'session.weight.confirmKg' => ({required Object value}) => 'Confirm — ${value} kg',
+			'session.weight.confirm' => ({required Object value}) => 'Confirm — ${value}',
 			'session.search.hint' => 'Search for an exercise…',
 			'session.search.loading' => 'Loading exercises…',
 			'session.search.noMatch' => 'No exercise matches.',
@@ -4171,6 +4196,7 @@ extension on Translations {
 			'settings.rows.terms' => 'Terms of use',
 			'settings.rows.contact' => 'Contact & Feedback',
 			'settings.rows.language' => 'Language',
+			'settings.rows.weightUnit' => 'Weight unit',
 			'settings.rows.changePassword' => 'Change my password',
 			'settings.soon' => 'Soon',
 			'settings.soonToast' => 'Coming soon',
@@ -4180,6 +4206,10 @@ extension on Translations {
 			'settings.language.title' => 'Language',
 			'settings.language.subtitle' => 'Choose the app language',
 			'settings.language.system' => 'System default',
+			'settings.weightUnit.title' => 'Weight unit',
+			'settings.weightUnit.kg' => 'Kilograms (kg)',
+			'settings.weightUnit.lb' => 'Pounds (lb)',
+			'settings.weightUnit.note' => 'Your past sessions are converted for display. Nothing is changed in your history.',
 			'stats.title' => 'Stats',
 			'stats.sessionsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} session', other: '${n} sessions', ), 
 			'stats.weeksShort' => ({required Object n}) => '${n} wk',

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:repster/core/theme/app_colors.dart';
+import 'package:repster/core/units/weight_unit_scope.dart';
 import 'package:repster/features/session/domain/template_merge.dart';
 import 'package:repster/i18n/translations.g.dart';
 import 'package:repster/shared/util/format.dart';
@@ -153,7 +154,10 @@ class _FinishSheetState extends State<_FinishSheet> {
                           ),
                         ),
                         TextSpan(
-                          text: formatTonnage(widget.tonnage),
+                          text: formatTonnage(
+                            widget.tonnage,
+                            context.weightUnit,
+                          ),
                           style: TextStyle(
                             color: scheme.primary,
                             fontWeight: FontWeight.w600,

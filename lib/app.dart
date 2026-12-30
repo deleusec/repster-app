@@ -9,6 +9,8 @@ import 'package:repster/core/root_scaffold_messenger.dart';
 import 'package:repster/core/router/app_router.dart';
 import 'package:repster/core/theme/app_scroll_behavior.dart';
 import 'package:repster/core/theme/app_theme.dart';
+import 'package:repster/core/units/weight_unit_provider.dart';
+import 'package:repster/core/units/weight_unit_scope.dart';
 import 'package:repster/core/web/safe_area.dart';
 import 'package:repster/core/web/status_bar_fade.dart';
 import 'package:repster/i18n/translations.g.dart';
@@ -22,6 +24,7 @@ class RepsterApp extends ConsumerWidget {
     // Applies the persisted language (user_metadata) as soon as the session is
     // restored, and on every user change.
     ref.watch(localeSyncProvider);
+    final weightUnit = ref.watch(weightUnitProvider);
     // Subscribes to `TranslationProvider`: any language change rebuilds the
     // `MaterialApp` and propagates the new locale to Flutter (dates, localized
     // Material/Cupertino widgets).
@@ -55,7 +58,7 @@ class RepsterApp extends ConsumerWidget {
             viewPadding: _max(mq.viewPadding, measured),
             textScaler: mq.textScaler.clamp(maxScaleFactor: 1.3),
           ),
-          child: child!,
+          child: WeightUnitScope(unit: weightUnit, child: child!),
         );
       },
     );

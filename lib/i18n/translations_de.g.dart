@@ -716,6 +716,7 @@ class _Translations$settings$de extends Translations$settings$en {
 	@override late final _Translations$settings$logout$de logout = _Translations$settings$logout$de._(_root);
 	@override String get version => 'Repster v1.0 · Trainiere, wachse, wiederhole.';
 	@override late final _Translations$settings$language$de language = _Translations$settings$language$de._(_root);
+	@override late final _Translations$settings$weightUnit$de weightUnit = _Translations$settings$weightUnit$de._(_root);
 }
 
 // Path: stats
@@ -828,7 +829,7 @@ class _Translations$auth$onboarding$de extends Translations$auth$onboarding$en {
 	@override String get step3Title => 'Ein paar Infos';
 	@override String get optional => 'Optional';
 	@override String get step3Subtitle => 'Für genauere Empfehlungen.';
-	@override String get weightHint => 'Gewicht (kg)';
+	@override String weightHint({required Object unit}) => 'Gewicht (${unit})';
 	@override String get heightHint => 'Größe (cm)';
 	@override String get birthdate => 'Geburtsdatum';
 	@override String get submit => 'Los geht\'s!';
@@ -1497,7 +1498,7 @@ class _Translations$session$exercise$de extends Translations$session$exercise$en
 	@override String modifiedWas({required Object name}) => 'Geändert · nur dieses Training (war: ${name})';
 	@override String get completedBadge => '✓ Fertig';
 	@override String totalHeld({required Object value}) => 'Gesamt gehalten: ${value}';
-	@override String exerciseVolume({required Object value}) => 'Übungsvolumen: ${value} kg';
+	@override String exerciseVolume({required Object value}) => 'Übungsvolumen: ${value}';
 	@override String get lastTimeLabel => 'Letztes Mal';
 	@override String get otherWorkout => 'anderes Workout';
 	@override String targetWasReps({required Object n}) => 'Ziel war ${n} Wdh.';
@@ -1552,7 +1553,7 @@ class _Translations$session$weight$de extends Translations$session$weight$en {
 	// Translations
 	@override String get bodyweight => 'Körpergewicht';
 	@override String get confirmBodyweight => 'Bestätigen — Körpergewicht';
-	@override String confirmKg({required Object value}) => 'Bestätigen — ${value} kg';
+	@override String confirm({required Object value}) => 'Bestätigen — ${value}';
 }
 
 // Path: session.search
@@ -1656,6 +1657,7 @@ class _Translations$settings$rows$de extends Translations$settings$rows$en {
 	@override String get terms => 'Nutzungsbedingungen';
 	@override String get contact => 'Kontakt & Feedback';
 	@override String get language => 'Sprache';
+	@override String get weightUnit => 'Gewichtseinheit';
 	@override String get changePassword => 'Passwort ändern';
 }
 
@@ -1680,6 +1682,19 @@ class _Translations$settings$language$de extends Translations$settings$language$
 	@override String get title => 'Sprache';
 	@override String get subtitle => 'Wähle die App-Sprache';
 	@override String get system => 'Systemsprache';
+}
+
+// Path: settings.weightUnit
+class _Translations$settings$weightUnit$de extends Translations$settings$weightUnit$en {
+	_Translations$settings$weightUnit$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Gewichtseinheit';
+	@override String get kg => 'Kilogramm (kg)';
+	@override String get lb => 'Pfund (lb)';
+	@override String get note => 'Deine bisherigen Einheiten werden nur für die Anzeige umgerechnet. An deinem Verlauf ändert sich nichts.';
 }
 
 // Path: stats.subtitle
@@ -2079,7 +2094,7 @@ class _Translations$profile$editForm$fields$de extends Translations$profile$edit
 	@override String get name => 'Name / Spitzname';
 	@override String get bio => 'Bio';
 	@override String get birthdate => 'Geburtsdatum';
-	@override String get weight => 'Gewicht (kg)';
+	@override String weight({required Object unit}) => 'Gewicht (${unit})';
 	@override String get height => 'Größe (cm)';
 }
 
@@ -2094,7 +2109,7 @@ class _Translations$profile$editForm$validation$de extends Translations$profile$
 	@override String get nameMax => 'Maximal 60 Zeichen';
 	@override String get invalidNumber => 'Ungültige Zahl';
 	@override String get heightRange => 'Zwischen 80 und 260 cm';
-	@override String get weightRange => 'Zwischen 30 und 350 kg';
+	@override String weightRange({required Object min, required Object max, required Object unit}) => 'Zwischen ${min} und ${max} ${unit}';
 }
 
 // Path: stats.range.last4Weeks
@@ -2164,7 +2179,7 @@ extension on TranslationsDe {
 			'auth.onboarding.step3Title' => 'Ein paar Infos',
 			'auth.onboarding.optional' => 'Optional',
 			'auth.onboarding.step3Subtitle' => 'Für genauere Empfehlungen.',
-			'auth.onboarding.weightHint' => 'Gewicht (kg)',
+			'auth.onboarding.weightHint' => ({required Object unit}) => 'Gewicht (${unit})',
 			'auth.onboarding.heightHint' => 'Größe (cm)',
 			'auth.onboarding.birthdate' => 'Geburtsdatum',
 			'auth.onboarding.submit' => 'Los geht\'s!',
@@ -2836,13 +2851,13 @@ extension on TranslationsDe {
 			'profile.editForm.fields.name' => 'Name / Spitzname',
 			'profile.editForm.fields.bio' => 'Bio',
 			'profile.editForm.fields.birthdate' => 'Geburtsdatum',
-			'profile.editForm.fields.weight' => 'Gewicht (kg)',
+			'profile.editForm.fields.weight' => ({required Object unit}) => 'Gewicht (${unit})',
 			'profile.editForm.fields.height' => 'Größe (cm)',
 			'profile.editForm.validation.nameMin' => 'Mindestens 2 Zeichen',
 			'profile.editForm.validation.nameMax' => 'Maximal 60 Zeichen',
 			'profile.editForm.validation.invalidNumber' => 'Ungültige Zahl',
 			'profile.editForm.validation.heightRange' => 'Zwischen 80 und 260 cm',
-			'profile.editForm.validation.weightRange' => 'Zwischen 30 und 350 kg',
+			'profile.editForm.validation.weightRange' => ({required Object min, required Object max, required Object unit}) => 'Zwischen ${min} und ${max} ${unit}',
 			'session.bw' => 'KG',
 			'session.continueLabel' => 'Weiter',
 			'session.error.startFailed' => 'Training konnte nicht gestartet werden.',
@@ -2930,7 +2945,7 @@ extension on TranslationsDe {
 			'session.exercise.modifiedWas' => ({required Object name}) => 'Geändert · nur dieses Training (war: ${name})',
 			'session.exercise.completedBadge' => '✓ Fertig',
 			'session.exercise.totalHeld' => ({required Object value}) => 'Gesamt gehalten: ${value}',
-			'session.exercise.exerciseVolume' => ({required Object value}) => 'Übungsvolumen: ${value} kg',
+			'session.exercise.exerciseVolume' => ({required Object value}) => 'Übungsvolumen: ${value}',
 			'session.exercise.lastTimeLabel' => 'Letztes Mal',
 			'session.exercise.otherWorkout' => 'anderes Workout',
 			'session.exercise.targetWasReps' => ({required Object n}) => 'Ziel war ${n} Wdh.',
@@ -2949,7 +2964,7 @@ extension on TranslationsDe {
 			'session.duration.confirm' => ({required Object value}) => 'Bestätigen — ${value}',
 			'session.weight.bodyweight' => 'Körpergewicht',
 			'session.weight.confirmBodyweight' => 'Bestätigen — Körpergewicht',
-			'session.weight.confirmKg' => ({required Object value}) => 'Bestätigen — ${value} kg',
+			'session.weight.confirm' => ({required Object value}) => 'Bestätigen — ${value}',
 			'session.search.hint' => 'Übung suchen…',
 			'session.search.loading' => 'Übungen werden geladen…',
 			'session.search.noMatch' => 'Keine Übung passt.',
@@ -2994,6 +3009,7 @@ extension on TranslationsDe {
 			'settings.rows.terms' => 'Nutzungsbedingungen',
 			'settings.rows.contact' => 'Kontakt & Feedback',
 			'settings.rows.language' => 'Sprache',
+			'settings.rows.weightUnit' => 'Gewichtseinheit',
 			'settings.rows.changePassword' => 'Passwort ändern',
 			'settings.soon' => 'Bald',
 			'settings.soonToast' => 'Demnächst verfügbar',
@@ -3003,6 +3019,10 @@ extension on TranslationsDe {
 			'settings.language.title' => 'Sprache',
 			'settings.language.subtitle' => 'Wähle die App-Sprache',
 			'settings.language.system' => 'Systemsprache',
+			'settings.weightUnit.title' => 'Gewichtseinheit',
+			'settings.weightUnit.kg' => 'Kilogramm (kg)',
+			'settings.weightUnit.lb' => 'Pfund (lb)',
+			'settings.weightUnit.note' => 'Deine bisherigen Einheiten werden nur für die Anzeige umgerechnet. An deinem Verlauf ändert sich nichts.',
 			'stats.title' => 'Statistiken',
 			'stats.sessionsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Einheit', other: '${n} Einheiten', ), 
 			'stats.weeksShort' => ({required Object n}) => '${n} Wo.',

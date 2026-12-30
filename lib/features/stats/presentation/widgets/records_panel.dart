@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:repster/core/theme/app_colors.dart';
 import 'package:repster/core/theme/app_surfaces.dart';
 import 'package:repster/core/theme/app_text.dart';
+import 'package:repster/core/units/weight_unit_scope.dart';
 import 'package:repster/features/stats/domain/stats_data.dart';
 import 'package:repster/i18n/translations.g.dart';
 import 'package:repster/shared/util/format.dart';
@@ -24,7 +25,7 @@ class RecordsPanel extends StatelessWidget {
         _RecordTile(
           icon: LucideIcons.award,
           tint: AppColors.accentAmber,
-          value: formatTonnage(r.bestSession!.tonnageKg),
+          value: formatTonnage(r.bestSession!.tonnageKg, context.weightUnit),
           label: t.stats.records.bestSession,
           sub: '${r.bestSession!.name} · ${shortDate(r.bestSession!.date)}',
         ),
@@ -32,7 +33,7 @@ class RecordsPanel extends StatelessWidget {
         _RecordTile(
           icon: LucideIcons.dumbbell,
           tint: AppColors.accentEmerald,
-          value: '${formatWeight(r.heaviestLift!.weight)} kg',
+          value: formatLoad(r.heaviestLift!.weight, context.weightUnit),
           label: t.stats.records.heaviestLift,
           sub:
               '${r.heaviestLift!.exercise} · '
@@ -42,7 +43,7 @@ class RecordsPanel extends StatelessWidget {
         _RecordTile(
           icon: LucideIcons.trophy,
           tint: AppColors.accentBlue,
-          value: '${r.bestOneRm!.oneRm.round()} kg',
+          value: formatRoundLoad(r.bestOneRm!.oneRm, context.weightUnit),
           label: t.stats.records.bestOneRm,
           sub: r.bestOneRm!.exercise,
         ),

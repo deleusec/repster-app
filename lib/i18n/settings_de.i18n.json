@@ -18,6 +18,7 @@
     "terms": "Nutzungsbedingungen",
     "contact": "Kontakt & Feedback",
     "language": "Sprache",
+    "weightUnit": "Gewichtseinheit",
     "changePassword": "Passwort ändern"
   },
   "soon": "Bald",
@@ -31,5 +32,11 @@
     "title": "Sprache",
     "subtitle": "Wähle die App-Sprache",
     "system": "Systemsprache"
+  },
+  "weightUnit": {
+    "title": "Gewichtseinheit",
+    "kg": "Kilogramm (kg)",
+    "lb": "Pfund (lb)",
+    "note": "Deine bisherigen Einheiten werden nur für die Anzeige umgerechnet. An deinem Verlauf ändert sich nichts."
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'package:repster/core/units/weight_unit_scope.dart';
 import 'package:repster/features/auth/application/auth_controller.dart';
 import 'package:repster/features/auth/domain/auth_user.dart';
 import 'package:repster/features/dashboard/domain/workout_session_summary.dart';
@@ -86,7 +87,7 @@ class _ProfileView extends ConsumerWidget {
     return AppDrawerSheet.show<void>(
       context,
       title: t.profile.editSheet.title,
-      child: ProfileEditForm(user: user),
+      child: ProfileEditForm(user: user, unit: context.weightUnit),
     );
   }
 }

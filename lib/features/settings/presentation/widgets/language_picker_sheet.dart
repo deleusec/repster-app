@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:repster/core/i18n/locale_sync.dart';
 import 'package:repster/core/supabase/supabase_providers.dart';
 import 'package:repster/core/theme/app_colors.dart';
 import 'package:repster/core/theme/app_surfaces.dart';
 import 'package:repster/features/settings/application/language_controller.dart';
+import 'package:repster/features/settings/presentation/widgets/choice_row.dart';
 import 'package:repster/i18n/translations.g.dart';
 import 'package:repster/shared/widgets/app_drawer_sheet.dart';
 
@@ -57,7 +57,7 @@ class _LanguagePickerBody extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _LanguageRow(
+              ChoiceRow(
                 label: t.settings.language.system,
                 selected: isSystem,
                 onTap: () async {
@@ -67,7 +67,7 @@ class _LanguagePickerBody extends ConsumerWidget {
               ),
               for (final locale in AppLocale.values) ...[
                 Divider(height: 1, color: scheme.hairline),
-                _LanguageRow(
+                ChoiceRow(
                   label: _languageLabel(locale),
                   selected: !isSystem && locale == current,
                   onTap: () async {
@@ -78,46 +78,6 @@ class _LanguagePickerBody extends ConsumerWidget {
               ],
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _LanguageRow extends StatelessWidget {
-  const _LanguageRow({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final onSurface = scheme.onSurface;
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                  color: onSurface.withValues(alpha: selected ? 0.95 : 0.75),
-                ),
-              ),
-            ),
-            if (selected)
-              Icon(LucideIcons.check, size: 18, color: scheme.primary),
-          ],
         ),
       ),
     );

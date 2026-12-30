@@ -4,6 +4,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:repster/core/theme/app_colors.dart';
 import 'package:repster/core/theme/app_text.dart';
+import 'package:repster/core/units/weight_unit.dart';
+import 'package:repster/core/units/weight_unit_scope.dart';
 import 'package:repster/features/session/application/live_session_controller.dart';
 import 'package:repster/features/session/domain/last_perf.dart';
 import 'package:repster/features/session/domain/workout_exercise.dart';
@@ -183,7 +185,10 @@ class ExerciseLastPerfs extends StatelessWidget {
             runSpacing: 6,
             children: [
               for (var i = 0; i < shown; i++)
-                MetaChip(label: _perfLabel(perfs[i]), color: chipFg),
+                MetaChip(
+                  label: _perfLabel(perfs[i], context.weightUnit),
+                  color: chipFg,
+                ),
               if (hidden > 0)
                 MetaChip(
                   label: t.session.exercise.morePerfs(n: hidden),
@@ -220,12 +225,16 @@ class ExerciseLastPerfs extends StatelessWidget {
         : t.session.exercise.targetWasReps(n: past);
   }
 
-  String _perfLabel(LastPerf p) {
+  String _perfLabel(LastPerf p, WeightUnit unit) {
     if (exercise.isTimeBased && p.seconds != null) {
       final base = formatHoldDuration(p.seconds!);
-      return p.weight > 0 ? '$base · ${formatWeight(p.weight)}kg' : base;
+      return p.weight > 0
+          ? '$base · ${formatWeight(p.weight, unit)}${unit.symbol}'
+          : base;
     }
-    final w = p.weight == 0 ? t.session.bw : '${formatWeight(p.weight)}kg';
+    final w = p.weight == 0
+        ? t.session.bw
+        : '${formatWeight(p.weight, unit)}${unit.symbol}';
     return '${p.reps}×$w';
   }
 }

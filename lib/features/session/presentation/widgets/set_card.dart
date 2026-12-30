@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:repster/core/theme/app_colors.dart';
+import 'package:repster/core/units/weight_unit.dart';
+import 'package:repster/core/units/weight_unit_scope.dart';
 import 'package:repster/features/session/domain/last_perf.dart';
 import 'package:repster/features/session/domain/workout_set.dart';
 import 'package:repster/features/session/presentation/widgets/duration_picker.dart';
@@ -13,14 +15,18 @@ import 'package:repster/shared/widgets/pressable.dart';
 
 enum _Cmp { up, down, equal }
 
-String _repsPrevPill(LastPerf p) {
-  final w = p.weight == 0 ? t.session.bw : '${formatWeight(p.weight)}kg';
+String _repsPrevPill(LastPerf p, WeightUnit unit) {
+  final w = p.weight == 0
+      ? t.session.bw
+      : '${formatWeight(p.weight, unit)}${unit.symbol}';
   return '${p.reps}×$w';
 }
 
-String _timedPrevPill(LastPerf p) {
+String _timedPrevPill(LastPerf p, WeightUnit unit) {
   final base = formatHoldDuration(p.seconds ?? 0);
-  return p.weight > 0 ? '$base · ${formatWeight(p.weight)}kg' : base;
+  return p.weight > 0
+      ? '$base · ${formatWeight(p.weight, unit)}${unit.symbol}'
+      : base;
 }
 
 /// Shared header for a set card (number / check, label, target, edit/delete
@@ -206,7 +212,9 @@ class SetCard extends StatelessWidget {
             _SetHeader(
               set: set,
               objectiveLabel: t.session.set.targetReps(n: set.targetReps),
-              prevPill: prev == null ? null : _repsPrevPill(prev),
+              prevPill: prev == null
+                  ? null
+                  : _repsPrevPill(prev, context.weightUnit),
               comparison: _comparison,
               onDelete: onDelete,
               onEdit: onUncomplete,
@@ -239,7 +247,7 @@ class SetCard extends StatelessWidget {
             label: t.session.set.load,
             value: set.weight == 0
                 ? t.session.bw
-                : '${formatWeight(set.weight)} kg',
+                : formatLoad(set.weight, context.weightUnit),
           ),
           if (set.weight > 0) ...[
             // Mirrors the PWA's `ml-auto`: a single Spacer pushes the tonnage
@@ -263,7 +271,10 @@ class SetCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${(set.actualReps * set.weight).round()} kg',
+                  formatRoundLoad(
+                    set.actualReps * set.weight,
+                    context.weightUnit,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -393,7 +404,7 @@ class TimedSetCard extends StatelessWidget {
               ),
               prevPill: prev == null || prev.seconds == null
                   ? null
-                  : _timedPrevPill(prev),
+                  : _timedPrevPill(prev, context.weightUnit),
               comparison: _comparison,
               onDelete: onDelete,
               onEdit: onUncomplete,
@@ -431,7 +442,7 @@ class TimedSetCard extends StatelessWidget {
             Flexible(
               child: _DoneMetric(
                 label: t.session.set.load,
-                value: '${formatWeight(set.weight)} kg',
+                value: formatLoad(set.weight, context.weightUnit),
               ),
             ),
           ],
@@ -564,8 +575,10 @@ class _WeightButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return _PickerField(
       label: t.session.set.load,
-      value: weight == 0 ? t.session.bw : formatWeight(weight),
-      suffix: weight > 0 ? 'kg' : null,
+      value: weight == 0
+          ? t.session.bw
+          : formatWeight(weight, context.weightUnit),
+      suffix: weight > 0 ? context.weightUnit.symbol : null,
       onTap: onTap,
     );
   }

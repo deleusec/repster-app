@@ -15,7 +15,7 @@
   },
   "signup": {
     "title": "Create an account",
-    "subtitle": "Join thousands of athletes.",
+    "subtitle": "Log your first workout today.",
     "passwordHint": "Password (8 char. min.)",
     "submit": "Create my account",
     "submitLoading": "Creating…",

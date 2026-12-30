@@ -805,7 +805,7 @@ class _Translations$auth$signup$it extends Translations$auth$signup$en {
 
 	// Translations
 	@override String get title => 'Crea un account';
-	@override String get subtitle => 'Unisciti a migliaia di atleti.';
+	@override String get subtitle => 'Registra oggi il tuo primo allenamento.';
 	@override String get passwordHint => 'Password (min. 8 car.)';
 	@override String get submit => 'Crea il mio account';
 	@override String get submitLoading => 'Creazione…';
@@ -2164,7 +2164,7 @@ extension on TranslationsIt {
 			'auth.login.noAccount' => 'Non hai ancora un account?',
 			'auth.login.createAccount' => 'Crea un account',
 			'auth.signup.title' => 'Crea un account',
-			'auth.signup.subtitle' => 'Unisciti a migliaia di atleti.',
+			'auth.signup.subtitle' => 'Registra oggi il tuo primo allenamento.',
 			'auth.signup.passwordHint' => 'Password (min. 8 car.)',
 			'auth.signup.submit' => 'Crea il mio account',
 			'auth.signup.submitLoading' => 'Creazione…',

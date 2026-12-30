@@ -15,7 +15,7 @@
   },
   "signup": {
     "title": "Créer un compte",
-    "subtitle": "Rejoins des milliers d’athlètes.",
+    "subtitle": "Note ta première séance dès aujourd’hui.",
     "passwordHint": "Mot de passe (8 car. min.)",
     "submit": "Créer mon compte",
     "submitLoading": "Création…",

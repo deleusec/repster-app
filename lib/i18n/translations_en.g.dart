@@ -945,8 +945,8 @@ class Translations$auth$signup$en {
 	/// en: 'Create an account'
 	String get title => 'Create an account';
 
-	/// en: 'Join thousands of athletes.'
-	String get subtitle => 'Join thousands of athletes.';
+	/// en: 'Log your first workout today.'
+	String get subtitle => 'Log your first workout today.';
 
 	/// en: 'Password (8 char. min.)'
 	String get passwordHint => 'Password (8 char. min.)';
@@ -3350,7 +3350,7 @@ extension on Translations {
 			'auth.login.noAccount' => 'No account yet?',
 			'auth.login.createAccount' => 'Create an account',
 			'auth.signup.title' => 'Create an account',
-			'auth.signup.subtitle' => 'Join thousands of athletes.',
+			'auth.signup.subtitle' => 'Log your first workout today.',
 			'auth.signup.passwordHint' => 'Password (8 char. min.)',
 			'auth.signup.submit' => 'Create my account',
 			'auth.signup.submitLoading' => 'Creating…',

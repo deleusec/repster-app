@@ -15,7 +15,7 @@
   },
   "signup": {
     "title": "Konto erstellen",
-    "subtitle": "Schließe dich Tausenden von Athleten an.",
+    "subtitle": "Trag heute dein erstes Training ein.",
     "passwordHint": "Passwort (mind. 8 Zeichen)",
     "submit": "Mein Konto erstellen",
     "submitLoading": "Wird erstellt…",

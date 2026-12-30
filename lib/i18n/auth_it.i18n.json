@@ -15,7 +15,7 @@
   },
   "signup": {
     "title": "Crea un account",
-    "subtitle": "Unisciti a migliaia di atleti.",
+    "subtitle": "Registra oggi il tuo primo allenamento.",
     "passwordHint": "Password (min. 8 car.)",
     "submit": "Crea il mio account",
     "submitLoading": "Creazione…",

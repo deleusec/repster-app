@@ -14,7 +14,7 @@ class DeleteAccountScreen extends StatelessWidget {
   const DeleteAccountScreen({super.key});
 
   static const String _email = 'admin@aevon.studio';
-  static const String _lastUpdated = 'July 26, 2026';
+  static const String _lastUpdated = 'December 31, 2026';
 
   @override
   Widget build(BuildContext context) {
@@ -58,11 +58,21 @@ class DeleteAccountScreen extends StatelessWidget {
               ),
 
               const LegalSection(
-                title: 'HOW TO REQUEST DELETION',
+                title: 'IN THE APP',
                 children: [
                   Prose(
-                    'To delete your account and all associated data, send us '
-                    'a deletion request by email:',
+                    'Open Settings, tap “Delete my account” and confirm. '
+                    'Your account and its data are deleted immediately.',
+                  ),
+                ],
+              ),
+
+              const LegalSection(
+                title: 'BY EMAIL',
+                children: [
+                  Prose(
+                    'If you no longer have the app, send us a deletion '
+                    'request by email:',
                   ),
                   SizedBox(height: 16),
                   _Step(

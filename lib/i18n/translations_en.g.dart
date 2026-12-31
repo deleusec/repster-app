@@ -825,6 +825,7 @@ class Translations$settings$en {
 
 	late final Translations$settings$language$en language = Translations$settings$language$en.internal(_root);
 	late final Translations$settings$weightUnit$en weightUnit = Translations$settings$weightUnit$en.internal(_root);
+	late final Translations$settings$deleteAccount$en deleteAccount = Translations$settings$deleteAccount$en.internal(_root);
 }
 
 // Path: stats
@@ -2465,6 +2466,9 @@ class Translations$settings$rows$en {
 
 	/// en: 'Change my password'
 	String get changePassword => 'Change my password';
+
+	/// en: 'Delete my account'
+	String get deleteAccount => 'Delete my account';
 }
 
 // Path: settings.logout
@@ -2519,6 +2523,24 @@ class Translations$settings$weightUnit$en {
 
 	/// en: 'Your past sessions are converted for display. Nothing is changed in your history.'
 	String get note => 'Your past sessions are converted for display. Nothing is changed in your history.';
+}
+
+// Path: settings.deleteAccount
+class Translations$settings$deleteAccount$en {
+	Translations$settings$deleteAccount$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Delete your account?'
+	String get title => 'Delete your account?';
+
+	/// en: 'Your profile, programs and all your sessions will be erased for good. This cannot be undone.'
+	String get message => 'Your profile, programs and all your sessions will be erased for good. This cannot be undone.';
+
+	/// en: 'Deleting…'
+	String get inProgress => 'Deleting…';
 }
 
 // Path: stats.subtitle
@@ -4198,6 +4220,7 @@ extension on Translations {
 			'settings.rows.language' => 'Language',
 			'settings.rows.weightUnit' => 'Weight unit',
 			'settings.rows.changePassword' => 'Change my password',
+			'settings.rows.deleteAccount' => 'Delete my account',
 			'settings.soon' => 'Soon',
 			'settings.soonToast' => 'Coming soon',
 			'settings.logout.action' => 'Sign out',
@@ -4210,6 +4233,9 @@ extension on Translations {
 			'settings.weightUnit.kg' => 'Kilograms (kg)',
 			'settings.weightUnit.lb' => 'Pounds (lb)',
 			'settings.weightUnit.note' => 'Your past sessions are converted for display. Nothing is changed in your history.',
+			'settings.deleteAccount.title' => 'Delete your account?',
+			'settings.deleteAccount.message' => 'Your profile, programs and all your sessions will be erased for good. This cannot be undone.',
+			'settings.deleteAccount.inProgress' => 'Deleting…',
 			'stats.title' => 'Stats',
 			'stats.sessionsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} session', other: '${n} sessions', ), 
 			'stats.weeksShort' => ({required Object n}) => '${n} wk',

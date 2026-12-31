@@ -23,7 +23,7 @@ void main() {
     // Header + intro kicker (document body is English-only).
     expect(find.text('Terms of Use'), findsOneWidget);
     expect(find.text('Last updated'), findsOneWidget);
-    expect(find.text('July 26, 2026'), findsOneWidget);
+    expect(find.text('December 31, 2026'), findsOneWidget);
 
     // The health disclaimer is the clause that must never silently drop out.
     expect(find.text('1. Purpose and acceptance'), findsOneWidget);

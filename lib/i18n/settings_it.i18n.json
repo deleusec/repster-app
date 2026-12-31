@@ -19,7 +19,8 @@
     "contact": "Contatti e feedback",
     "language": "Lingua",
     "weightUnit": "Unità di peso",
-    "changePassword": "Cambia la mia password"
+    "changePassword": "Cambia la mia password",
+    "deleteAccount": "Elimina il mio account"
   },
   "soon": "Presto",
   "soonToast": "Presto disponibile",
@@ -38,5 +39,10 @@
     "kg": "Chilogrammi (kg)",
     "lb": "Libbre (lb)",
     "note": "Le sessioni passate vengono convertite solo a schermo. Nulla cambia nella tua cronologia."
+  },
+  "deleteAccount": {
+    "title": "Eliminare il tuo account?",
+    "message": "Il tuo profilo, i tuoi programmi e tutte le tue sessioni verranno cancellati per sempre. Non si può annullare.",
+    "inProgress": "Eliminazione…"
   }
 }

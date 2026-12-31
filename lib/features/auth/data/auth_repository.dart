@@ -194,6 +194,19 @@ class AuthRepository {
     }
   }
 
+  /// Deletes the account and everything attached to it, then clears the local
+  /// session. The account goes through an RPC: a client cannot delete from
+  /// `auth.users` itself.
+  Future<void> deleteAccount() async {
+    try {
+      await _client.rpc<void>('delete_own_account');
+      await _client.auth.signOut();
+    } on Object catch (e, st) {
+      log.w('deleteAccount failed', error: e, stackTrace: st);
+      throw mapSupabaseError(e, st);
+    }
+  }
+
   /// Uploads the avatar to the `avatars` bucket (path `<uid>/avatar.jpg`,
   /// upsert) and returns the public URL with a cache-buster.
   Future<String> uploadAvatar(Uint8List bytes) async {

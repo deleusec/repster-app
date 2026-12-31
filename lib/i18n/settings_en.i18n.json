@@ -19,7 +19,8 @@
     "contact": "Contact & Feedback",
     "language": "Language",
     "weightUnit": "Weight unit",
-    "changePassword": "Change my password"
+    "changePassword": "Change my password",
+    "deleteAccount": "Delete my account"
   },
   "soon": "Soon",
   "soonToast": "Coming soon",
@@ -38,5 +39,10 @@
     "kg": "Kilograms (kg)",
     "lb": "Pounds (lb)",
     "note": "Your past sessions are converted for display. Nothing is changed in your history."
+  },
+  "deleteAccount": {
+    "title": "Delete your account?",
+    "message": "Your profile, programs and all your sessions will be erased for good. This cannot be undone.",
+    "inProgress": "Deleting…"
   }
 }

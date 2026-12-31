@@ -23,7 +23,7 @@ void main() {
     // Header + intro kicker (policy body is English-only).
     expect(find.text('Privacy Policy'), findsOneWidget);
     expect(find.text('Last updated'), findsOneWidget);
-    expect(find.text('July 26, 2026'), findsOneWidget);
+    expect(find.text('December 31, 2026'), findsOneWidget);
 
     // Expected sections (one lower in the scroll to validate scrolling).
     expect(find.text('1. Data controller'), findsOneWidget);

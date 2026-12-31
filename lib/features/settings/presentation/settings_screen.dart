@@ -19,6 +19,7 @@ import 'package:repster/features/templates/application/programs_controller.dart'
 import 'package:repster/i18n/translations.g.dart';
 import 'package:repster/shared/animation/staggered_list.dart';
 import 'package:repster/shared/widgets/app_button.dart';
+import 'package:repster/shared/widgets/app_dialog.dart';
 import 'package:repster/shared/widgets/app_toast.dart';
 import 'package:repster/shared/widgets/edge_lit_surface.dart';
 import 'package:repster/shared/widgets/glow_scaffold.dart';
@@ -170,6 +171,7 @@ class SettingsScreen extends ConsumerWidget {
                   label: t.settings.rows.changePassword,
                   onTap: () => context.push(Routes.changePassword),
                 ),
+                const _DeleteAccountRow(),
               ],
             ),
           ),
@@ -485,6 +487,49 @@ class _SettingsRow extends StatelessWidget {
 }
 
 /// Sign-out button with inline confirmation.
+class _DeleteAccountRow extends ConsumerStatefulWidget {
+  const _DeleteAccountRow();
+
+  @override
+  ConsumerState<_DeleteAccountRow> createState() => _DeleteAccountRowState();
+}
+
+class _DeleteAccountRowState extends ConsumerState<_DeleteAccountRow> {
+  bool _deleting = false;
+
+  Future<void> _delete() async {
+    if (_deleting) return;
+    final confirmed = await AppDialog.confirm(
+      context,
+      title: t.settings.deleteAccount.title,
+      message: t.settings.deleteAccount.message,
+      confirmLabel: t.common.actions.delete,
+      destructive: true,
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _deleting = true);
+    try {
+      await ref.read(authControllerProvider.notifier).deleteAccount();
+    } on Object catch (e) {
+      if (!mounted) return;
+      setState(() => _deleting = false);
+      AppToast.showError(context, humanizeAppError(e));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _SettingsRow(
+      icon: LucideIcons.trash2,
+      tint: Theme.of(context).colorScheme.error,
+      label: _deleting
+          ? t.settings.deleteAccount.inProgress
+          : t.settings.rows.deleteAccount,
+      onTap: _delete,
+    );
+  }
+}
+
 class _LogoutButton extends ConsumerStatefulWidget {
   const _LogoutButton();
 

@@ -19,7 +19,8 @@
     "contact": "Kontakt & Feedback",
     "language": "Sprache",
     "weightUnit": "Gewichtseinheit",
-    "changePassword": "Passwort ändern"
+    "changePassword": "Passwort ändern",
+    "deleteAccount": "Mein Konto löschen"
   },
   "soon": "Bald",
   "soonToast": "Demnächst verfügbar",
@@ -38,5 +39,10 @@
     "kg": "Kilogramm (kg)",
     "lb": "Pfund (lb)",
     "note": "Deine bisherigen Einheiten werden nur für die Anzeige umgerechnet. An deinem Verlauf ändert sich nichts."
+  },
+  "deleteAccount": {
+    "title": "Konto löschen?",
+    "message": "Dein Profil, deine Programme und alle deine Trainings werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
+    "inProgress": "Wird gelöscht…"
   }
 }

@@ -93,6 +93,16 @@ class AuthController extends AsyncNotifier<AuthUser?> {
     state = const AsyncData<AuthUser?>(null);
   }
 
+  /// Permanently deletes the account.
+  ///
+  /// The avatar goes first: once the account is gone nobody is left with the
+  /// right to remove it, and the bucket is public.
+  Future<void> deleteAccount() async {
+    await _repo.deleteAvatar();
+    await _repo.deleteAccount();
+    state = const AsyncData<AuthUser?>(null);
+  }
+
   /// Completes onboarding or edits the profile. All values are optional; only
   /// non-null keys are patched.
   Future<void> updateProfile({

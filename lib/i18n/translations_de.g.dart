@@ -717,6 +717,7 @@ class _Translations$settings$de extends Translations$settings$en {
 	@override String get version => 'Repster v1.0 · Trainiere, wachse, wiederhole.';
 	@override late final _Translations$settings$language$de language = _Translations$settings$language$de._(_root);
 	@override late final _Translations$settings$weightUnit$de weightUnit = _Translations$settings$weightUnit$de._(_root);
+	@override late final _Translations$settings$deleteAccount$de deleteAccount = _Translations$settings$deleteAccount$de._(_root);
 }
 
 // Path: stats
@@ -1659,6 +1660,7 @@ class _Translations$settings$rows$de extends Translations$settings$rows$en {
 	@override String get language => 'Sprache';
 	@override String get weightUnit => 'Gewichtseinheit';
 	@override String get changePassword => 'Passwort ändern';
+	@override String get deleteAccount => 'Mein Konto löschen';
 }
 
 // Path: settings.logout
@@ -1695,6 +1697,18 @@ class _Translations$settings$weightUnit$de extends Translations$settings$weightU
 	@override String get kg => 'Kilogramm (kg)';
 	@override String get lb => 'Pfund (lb)';
 	@override String get note => 'Deine bisherigen Einheiten werden nur für die Anzeige umgerechnet. An deinem Verlauf ändert sich nichts.';
+}
+
+// Path: settings.deleteAccount
+class _Translations$settings$deleteAccount$de extends Translations$settings$deleteAccount$en {
+	_Translations$settings$deleteAccount$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Konto löschen?';
+	@override String get message => 'Dein Profil, deine Programme und alle deine Trainings werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.';
+	@override String get inProgress => 'Wird gelöscht…';
 }
 
 // Path: stats.subtitle
@@ -3011,6 +3025,7 @@ extension on TranslationsDe {
 			'settings.rows.language' => 'Sprache',
 			'settings.rows.weightUnit' => 'Gewichtseinheit',
 			'settings.rows.changePassword' => 'Passwort ändern',
+			'settings.rows.deleteAccount' => 'Mein Konto löschen',
 			'settings.soon' => 'Bald',
 			'settings.soonToast' => 'Demnächst verfügbar',
 			'settings.logout.action' => 'Abmelden',
@@ -3023,6 +3038,9 @@ extension on TranslationsDe {
 			'settings.weightUnit.kg' => 'Kilogramm (kg)',
 			'settings.weightUnit.lb' => 'Pfund (lb)',
 			'settings.weightUnit.note' => 'Deine bisherigen Einheiten werden nur für die Anzeige umgerechnet. An deinem Verlauf ändert sich nichts.',
+			'settings.deleteAccount.title' => 'Konto löschen?',
+			'settings.deleteAccount.message' => 'Dein Profil, deine Programme und alle deine Trainings werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.',
+			'settings.deleteAccount.inProgress' => 'Wird gelöscht…',
 			'stats.title' => 'Statistiken',
 			'stats.sessionsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Einheit', other: '${n} Einheiten', ), 
 			'stats.weeksShort' => ({required Object n}) => '${n} Wo.',

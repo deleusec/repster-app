@@ -18,7 +18,7 @@ import 'package:repster/shared/widgets/glow_scaffold.dart';
 class TermsScreen extends StatelessWidget {
   const TermsScreen({super.key});
 
-  static const String _lastUpdated = 'July 26, 2026';
+  static const String _lastUpdated = 'December 31, 2026';
 
   /// Kept in sync with `PrivacyScreen` and `DeleteAccountScreen`.
   static const String _contactEmail = 'admin@aevon.studio';
@@ -358,7 +358,8 @@ class TermsScreen extends StatelessWidget {
                     children: [
                       Prose(
                         'You can stop using the service at any time and '
-                        'ask us to delete your account. The procedure is '
+                        'delete your account from the settings of the mobile '
+                        'app, or ask us to do it. The procedure is '
                         'described on the account-deletion page.',
                       ),
                     ],

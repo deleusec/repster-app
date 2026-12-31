@@ -13,7 +13,7 @@ import 'package:repster/shared/widgets/glow_scaffold.dart';
 class PrivacyScreen extends StatelessWidget {
   const PrivacyScreen({super.key});
 
-  static const String _lastUpdated = 'July 26, 2026';
+  static const String _lastUpdated = 'December 31, 2026';
 
   /// Single contact address for every privacy request. Must stay in sync with
   /// `DeleteAccountScreen` and with the store listings.
@@ -137,7 +137,8 @@ class PrivacyScreen extends StatelessWidget {
                     title: 'Profile data',
                     note:
                         'Everything in this category except the interface '
-                        'language is optional. You can skip it at sign-up '
+                        'language and weight unit is optional. You can skip '
+                        'it at sign-up '
                         'and clear it at any time from your profile.',
                     children: [
                       ListItem(
@@ -157,8 +158,8 @@ class PrivacyScreen extends StatelessWidget {
                         'served)',
                       ),
                       ListItem(
-                        'Interface language — so the app opens in the '
-                        'language you picked',
+                        'Interface language and weight unit (kg or lb) — so '
+                        'the app opens the way you set it',
                       ),
                     ],
                   ),
@@ -536,8 +537,10 @@ class PrivacyScreen extends StatelessWidget {
                     name: 'Right to erasure',
                     detail:
                         'Permanently delete your account and its data. '
-                        'There is no in-app button yet: send us the '
-                        'request by email and we handle it within 30 days. '
+                        'In the mobile app: Settings, then “Delete my '
+                        'account”; it takes effect immediately. You can '
+                        'also ask us by email, and we handle it within '
+                        '30 days. '
                         'The account-deletion page details the procedure.',
                   ),
                   SizedBox(height: 8),

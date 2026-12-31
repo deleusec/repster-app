@@ -717,6 +717,7 @@ class _Translations$settings$it extends Translations$settings$en {
 	@override String get version => 'Repster v1.0 · Allenati, progredisci, ripeti.';
 	@override late final _Translations$settings$language$it language = _Translations$settings$language$it._(_root);
 	@override late final _Translations$settings$weightUnit$it weightUnit = _Translations$settings$weightUnit$it._(_root);
+	@override late final _Translations$settings$deleteAccount$it deleteAccount = _Translations$settings$deleteAccount$it._(_root);
 }
 
 // Path: stats
@@ -1659,6 +1660,7 @@ class _Translations$settings$rows$it extends Translations$settings$rows$en {
 	@override String get language => 'Lingua';
 	@override String get weightUnit => 'Unità di peso';
 	@override String get changePassword => 'Cambia la mia password';
+	@override String get deleteAccount => 'Elimina il mio account';
 }
 
 // Path: settings.logout
@@ -1695,6 +1697,18 @@ class _Translations$settings$weightUnit$it extends Translations$settings$weightU
 	@override String get kg => 'Chilogrammi (kg)';
 	@override String get lb => 'Libbre (lb)';
 	@override String get note => 'Le sessioni passate vengono convertite solo a schermo. Nulla cambia nella tua cronologia.';
+}
+
+// Path: settings.deleteAccount
+class _Translations$settings$deleteAccount$it extends Translations$settings$deleteAccount$en {
+	_Translations$settings$deleteAccount$it._(TranslationsIt root) : this._root = root, super.internal(root);
+
+	final TranslationsIt _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Eliminare il tuo account?';
+	@override String get message => 'Il tuo profilo, i tuoi programmi e tutte le tue sessioni verranno cancellati per sempre. Non si può annullare.';
+	@override String get inProgress => 'Eliminazione…';
 }
 
 // Path: stats.subtitle
@@ -3011,6 +3025,7 @@ extension on TranslationsIt {
 			'settings.rows.language' => 'Lingua',
 			'settings.rows.weightUnit' => 'Unità di peso',
 			'settings.rows.changePassword' => 'Cambia la mia password',
+			'settings.rows.deleteAccount' => 'Elimina il mio account',
 			'settings.soon' => 'Presto',
 			'settings.soonToast' => 'Presto disponibile',
 			'settings.logout.action' => 'Disconnetti',
@@ -3023,6 +3038,9 @@ extension on TranslationsIt {
 			'settings.weightUnit.kg' => 'Chilogrammi (kg)',
 			'settings.weightUnit.lb' => 'Libbre (lb)',
 			'settings.weightUnit.note' => 'Le sessioni passate vengono convertite solo a schermo. Nulla cambia nella tua cronologia.',
+			'settings.deleteAccount.title' => 'Eliminare il tuo account?',
+			'settings.deleteAccount.message' => 'Il tuo profilo, i tuoi programmi e tutte le tue sessioni verranno cancellati per sempre. Non si può annullare.',
+			'settings.deleteAccount.inProgress' => 'Eliminazione…',
 			'stats.title' => 'Statistiche',
 			'stats.sessionsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('it'))(n, one: '${n} sessione', other: '${n} sessioni', ), 
 			'stats.weeksShort' => ({required Object n}) => '${n} sett.',

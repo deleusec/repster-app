@@ -50,6 +50,10 @@ et joins-la aussi.
 
 ## 3. Droit à l'effacement (§9, et page de suppression de compte)
 
+L'utilisateur peut le faire seul depuis l'app mobile (Réglages, « Supprimer
+mon compte », RPC `delete_own_account`). La suite ne sert que pour les demandes
+reçues par e-mail.
+
 Dans l'ordre. Les tables métier partent en cascade via
 `ON DELETE CASCADE` sur `auth.users`, mais **ni le fichier avatar ni les
 messages de support n'en font partie**.
@@ -57,7 +61,9 @@ messages de support n'en font partie**.
 **a. Supprimer l'avatar.** Storage → bucket `avatars` → dossier `<uid>` →
 supprimer. La cascade SQL ne touche pas le stockage objet.
 
-**b. Supprimer le compte.** Authentication → Users → `…` → *Delete user*.
+**b. Détacher les messages de support**, sinon leur clé étrangère bloque la
+suppression : `update contact_requests set user_id = null where user_id = '<uid>';`
+Puis **supprimer le compte.** Authentication → Users → `…` → *Delete user*.
 Emporte avec lui `exercises`, `workout_templates`, `template_exercises`,
 `workout_sessions`, `session_exercises` et `session_sets`.
 

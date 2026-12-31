@@ -22,6 +22,18 @@ class _OkAuth extends AuthController {
   );
 }
 
+class _DeletableAuth extends _OkAuth {
+  int deletions = 0;
+  Exception? error;
+
+  @override
+  Future<void> deleteAccount() async {
+    deletions++;
+    if (error case final Exception e) throw e;
+    state = const AsyncData<AuthUser?>(null);
+  }
+}
+
 class _FailingAuth extends AuthController {
   @override
   Future<AuthUser?> build() async => throw Exception('auth down');
@@ -72,6 +84,39 @@ void main() {
     // "you are signed out" rather than "we could not load you".
     expect(find.text(t.settings.profileUnavailable), findsOneWidget);
     expect(find.text(t.common.actions.retry), findsOneWidget);
+  });
+
+  testWidgets('deleting the account waits for the confirmation', (
+    tester,
+  ) async {
+    final auth = _DeletableAuth();
+    await _pump(tester, () => auth);
+
+    await tester.tap(find.text(t.settings.rows.deleteAccount));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.common.actions.cancel));
+    await tester.pumpAndSettle();
+    expect(auth.deletions, 0);
+
+    await tester.tap(find.text(t.settings.rows.deleteAccount));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.common.actions.delete));
+    await tester.pumpAndSettle();
+    expect(auth.deletions, 1);
+  });
+
+  testWidgets('a failed deletion can be tried again', (tester) async {
+    final auth = _DeletableAuth()..error = Exception('offline');
+    await _pump(tester, () => auth);
+
+    for (var i = 1; i <= 2; i++) {
+      await tester.tap(find.text(t.settings.rows.deleteAccount));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.common.actions.delete));
+      await tester.pumpAndSettle();
+      expect(auth.deletions, i);
+    }
+    expect(find.text(t.settings.rows.deleteAccount), findsOneWidget);
   });
 
   testWidgets('a failing user does not lock the rest of the screen', (

@@ -31,7 +31,7 @@ class TermsScreen extends StatelessWidget {
   static const String _siren = '992 545 517';
 
   static const String _postalAddress =
-      '537 chemin de Boissy, 73420 Viviers-du-Lac, France';
+      '173 rue de Courcelles, 75017 Paris, France';
 
   // TODO(legal): before Repster earns anything, subscribe to an approved
   // consumer mediator and name it in section 16 — art. L.612-1 Code de la

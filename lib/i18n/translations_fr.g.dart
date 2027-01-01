@@ -1625,6 +1625,7 @@ class _Translations$session$notif$fr extends Translations$session$notif$en {
 	final TranslationsFr _root; // ignore: unused_field
 
 	// Translations
+	@override String get restTitle => 'Récupération';
 	@override String get countdownChannel => 'Compte à rebours de récup';
 	@override String get doneChannel => 'Fin de récupération';
 	@override String get doneTitle => 'Récupération terminée';
@@ -1659,6 +1660,7 @@ class _Translations$settings$rows$fr extends Translations$settings$rows$en {
 	@override String get contact => 'Contact & Feedback';
 	@override String get language => 'Langue';
 	@override String get weightUnit => 'Unité de poids';
+	@override String get keepScreenOn => 'Écran allumé en séance';
 	@override String get changePassword => 'Changer mon mot de passe';
 	@override String get deleteAccount => 'Supprimer mon compte';
 }
@@ -3004,6 +3006,7 @@ extension on TranslationsFr {
 			'session.toast.validateOneSet' => 'Valide au moins une série avant de finir.',
 			'session.toast.sessionSaved' => 'Séance enregistrée ! 🎉',
 			'session.toast.finishOrSwap' => 'Termine la série en cours ou utilise « Échanger ».',
+			'session.notif.restTitle' => 'Récupération',
 			'session.notif.countdownChannel' => 'Compte à rebours de récup',
 			'session.notif.doneChannel' => 'Fin de récupération',
 			'session.notif.doneTitle' => 'Récupération terminée',
@@ -3024,6 +3027,7 @@ extension on TranslationsFr {
 			'settings.rows.contact' => 'Contact & Feedback',
 			'settings.rows.language' => 'Langue',
 			'settings.rows.weightUnit' => 'Unité de poids',
+			'settings.rows.keepScreenOn' => 'Écran allumé en séance',
 			'settings.rows.changePassword' => 'Changer mon mot de passe',
 			'settings.rows.deleteAccount' => 'Supprimer mon compte',
 			'settings.soon' => 'Bientôt',

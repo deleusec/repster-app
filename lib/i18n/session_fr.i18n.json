@@ -176,6 +176,7 @@
     "finishOrSwap": "Termine la série en cours ou utilise « Échanger »."
   },
   "notif": {
+    "restTitle": "Récupération",
     "countdownChannel": "Compte à rebours de récup",
     "doneChannel": "Fin de récupération",
     "doneTitle": "Récupération terminée"

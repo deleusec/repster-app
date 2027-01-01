@@ -1625,6 +1625,7 @@ class _Translations$session$notif$es extends Translations$session$notif$en {
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
+	@override String get restTitle => 'Descanso';
 	@override String get countdownChannel => 'Cuenta atrás de descanso';
 	@override String get doneChannel => 'Fin del descanso';
 	@override String get doneTitle => 'Descanso terminado';
@@ -1659,6 +1660,7 @@ class _Translations$settings$rows$es extends Translations$settings$rows$en {
 	@override String get contact => 'Contacto y comentarios';
 	@override String get language => 'Idioma';
 	@override String get weightUnit => 'Unidad de peso';
+	@override String get keepScreenOn => 'Pantalla encendida en sesión';
 	@override String get changePassword => 'Cambiar mi contraseña';
 	@override String get deleteAccount => 'Eliminar mi cuenta';
 }
@@ -3004,6 +3006,7 @@ extension on TranslationsEs {
 			'session.toast.validateOneSet' => 'Valida al menos una serie antes de terminar.',
 			'session.toast.sessionSaved' => '¡Sesión guardada! 🎉',
 			'session.toast.finishOrSwap' => 'Termina la serie actual o usa «Cambiar».',
+			'session.notif.restTitle' => 'Descanso',
 			'session.notif.countdownChannel' => 'Cuenta atrás de descanso',
 			'session.notif.doneChannel' => 'Fin del descanso',
 			'session.notif.doneTitle' => 'Descanso terminado',
@@ -3024,6 +3027,7 @@ extension on TranslationsEs {
 			'settings.rows.contact' => 'Contacto y comentarios',
 			'settings.rows.language' => 'Idioma',
 			'settings.rows.weightUnit' => 'Unidad de peso',
+			'settings.rows.keepScreenOn' => 'Pantalla encendida en sesión',
 			'settings.rows.changePassword' => 'Cambiar mi contraseña',
 			'settings.rows.deleteAccount' => 'Eliminar mi cuenta',
 			'settings.soon' => 'Pronto',

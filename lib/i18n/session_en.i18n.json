@@ -176,6 +176,7 @@
     "finishOrSwap": "Finish the current set or use “Swap”."
   },
   "notif": {
+    "restTitle": "Rest",
     "countdownChannel": "Rest countdown",
     "doneChannel": "Rest finished",
     "doneTitle": "Rest's over"

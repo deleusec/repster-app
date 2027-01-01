@@ -176,6 +176,7 @@
     "finishOrSwap": "Termina la serie corrente o usa «Scambia»."
   },
   "notif": {
+    "restTitle": "Recupero",
     "countdownChannel": "Conto alla rovescia recupero",
     "doneChannel": "Recupero terminato",
     "doneTitle": "Recupero finito"

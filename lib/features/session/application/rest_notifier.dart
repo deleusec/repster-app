@@ -1,56 +1,69 @@
-import 'dart:io' show Platform;
-
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:repster/core/logging/app_logger.dart';
 import 'package:repster/core/theme/app_colors.dart';
+import 'package:repster/features/session/application/rest_live_activity.dart';
 import 'package:repster/i18n/translations.g.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
-/// Drives the two Android notifications tied to a rest period.
+/// Drives the two notifications tied to a rest period.
 ///
-/// **Countdown** ([show]/[cancel]) — an ongoing, silent lock-screen
-/// notification whose countdown is a *native chronometer* (`when` = the rest
-/// end instant + `chronometerCountDown`). The system ticks it down with no Dart
-/// timer, so it stays accurate while the app is backgrounded or the phone is
-/// locked.
+/// **Countdown** ([show]/[cancel]) — on iOS, a [RestLiveActivity]. On Android,
+/// an ongoing, silent lock-screen notification whose countdown is a *native
+/// chronometer* (`when` = the rest end instant + `chronometerCountDown`). The
+/// system ticks it down with no Dart timer, so it stays accurate while the app
+/// is backgrounded or the phone is locked.
 ///
 /// **End chime** ([scheduleRestDone]/[cancelRestDone]) — a notification
-/// scheduled (via `zonedSchedule` + AlarmManager) to fire *with the rest-end
-/// chime* at the exact end instant. This covers the case the in-app chime
-/// cannot: the app is backgrounded/locked, so its Dart ticker is suspended.
-/// The caller schedules it when leaving the foreground and cancels it on
-/// return, so the audible cue never plays twice.
+/// scheduled with the system (AlarmManager on Android) to fire *with the
+/// rest-end chime* at the exact end instant. This covers the case the in-app
+/// chime cannot: the app is backgrounded/locked, so its Dart ticker is
+/// suspended. The caller schedules it when leaving the foreground and cancels
+/// it on return, so the audible cue never plays twice.
 ///
 /// The scheduled sound uses the default *notification* audio usage: it ducks
 /// the user's music (rather than blasting over it) and honours Do-Not-Disturb.
 ///
-/// Android only; every method no-ops elsewhere and swallows failures — a
-/// missing cue must never disrupt the session.
+/// Android and iOS only; every method no-ops elsewhere and swallows failures —
+/// a missing cue must never disrupt the session.
 class RestNotifier {
+  RestNotifier({
+    FlutterLocalNotificationsPlugin? plugin,
+    RestLiveActivity liveActivity = const RestLiveActivity(),
+  }) : _plugin = plugin ?? FlutterLocalNotificationsPlugin(),
+       _liveActivity = liveActivity;
+
   static const _channelId = 'rest_timer';
   static const _notificationId = 1001;
   static const _doneChannelId = 'rest_done';
   static const _doneNotificationId = 1002;
   static const _doneSound = 'rest_chime';
+
+  /// Same chime, bundled as a resource of the iOS app (`ios/Runner`).
+  static const _doneSoundIos = 'rest_chime.wav';
   static const _icon = 'ic_stat_rest';
 
-  final _plugin = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _plugin;
+  final RestLiveActivity _liveActivity;
 
   /// Set once permission is granted and the channel exists.
   bool _available = false;
   Future<void>? _init;
 
-  bool get _isAndroid => !kIsWeb && Platform.isAndroid;
+  bool get _isAndroid =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  bool get _isIos => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+  bool get _isSupported => _isAndroid || _isIos;
 
-  /// Lazily initializes the plugin, creates the channel and requests the
-  /// Android 13+ notification permission. Safe to call repeatedly.
+  /// Lazily initializes the plugin, creates the Android channels and requests
+  /// the notification permission (iOS, Android 13+). Safe to call repeatedly.
   Future<void> ensureInitialized() => _init ??= _doInit();
 
   Future<void> _doInit() async {
-    if (!_isAndroid) return;
+    if (!_isSupported) return;
     try {
       // Needed by zonedSchedule. `local` defaults to UTC, which is fine here:
       // TZDateTime.from() preserves the absolute instant, so the alarm still
@@ -59,8 +72,29 @@ class RestNotifier {
       await _plugin.initialize(
         settings: const InitializationSettings(
           android: AndroidInitializationSettings(_icon),
+          iOS: DarwinInitializationSettings(
+            // Requested below. Nothing shows in the foreground, where the
+            // in-app chime already plays.
+            requestAlertPermission: false,
+            requestSoundPermission: false,
+            requestBadgePermission: false,
+            defaultPresentAlert: false,
+            defaultPresentSound: false,
+            defaultPresentBadge: false,
+            defaultPresentBanner: false,
+            defaultPresentList: false,
+          ),
         ),
       );
+      if (_isIos) {
+        final granted = await _plugin
+            .resolvePlatformSpecificImplementation<
+              IOSFlutterLocalNotificationsPlugin
+            >()
+            ?.requestPermissions(alert: true, sound: true);
+        _available = granted ?? false;
+        return;
+      }
       final android = _plugin
           .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin
@@ -94,10 +128,20 @@ class RestNotifier {
   /// Posts (or updates) the ongoing rest notification counting down to
   /// [endsAt]. Calling again with a new [endsAt] updates the same notification
   /// in place (e.g. after "+30s").
-  Future<void> show({required DateTime endsAt}) async {
-    if (!_isAndroid) return;
+  ///
+  /// The permission is asked for here: the app must be in the foreground, which
+  /// it no longer is in [scheduleRestDone].
+  Future<void> show({
+    required DateTime startedAt,
+    required DateTime endsAt,
+  }) async {
+    if (!_isSupported) return;
+    if (_isIos) {
+      // Needs no notification permission, so it does not wait for the answer.
+      await _liveActivity.show(startedAt: startedAt, endsAt: endsAt);
+    }
     await ensureInitialized();
-    if (!_available) return;
+    if (!_available || !_isAndroid) return;
     try {
       await _plugin.show(
         id: _notificationId,
@@ -130,6 +174,7 @@ class RestNotifier {
   /// Removes the ongoing countdown notification (rest ended, skipped or session
   /// left).
   Future<void> cancel() async {
+    if (_isIos) return _liveActivity.end();
     if (!_isAndroid) return;
     try {
       await _plugin.cancel(id: _notificationId);
@@ -138,12 +183,12 @@ class RestNotifier {
     }
   }
 
-  /// Schedules the rest-end chime to fire at [endsAt] via AlarmManager, so it
-  /// sounds even if the app is backgrounded/locked (its Dart ticker suspended).
+  /// Schedules the rest-end chime to fire at [endsAt], so it sounds even if
+  /// the app is backgrounded/locked (its Dart ticker suspended).
   /// Call when leaving the foreground during rest; cancel with
   /// [cancelRestDone] on return so the chime never doubles with the in-app one.
   Future<void> scheduleRestDone({required DateTime endsAt}) async {
-    if (!_isAndroid) return;
+    if (!_isSupported) return;
     await ensureInitialized();
     if (!_available) return;
     if (!endsAt.isAfter(DateTime.now())) return;
@@ -159,6 +204,7 @@ class RestNotifier {
         visibility: NotificationVisibility.public,
         color: AppColors.roseLight,
       ),
+      iOS: const DarwinNotificationDetails(sound: _doneSoundIos),
     );
     final when = tz.TZDateTime.from(endsAt, tz.local);
     try {
@@ -194,7 +240,7 @@ class RestNotifier {
   /// Cancels the scheduled rest-end chime (rest ended in foreground, was
   /// skipped, or the app returned to the foreground).
   Future<void> cancelRestDone() async {
-    if (!_isAndroid) return;
+    if (!_isSupported) return;
     try {
       await _plugin.cancel(id: _doneNotificationId);
     } on Object catch (e, st) {

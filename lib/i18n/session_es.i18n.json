@@ -176,6 +176,7 @@
     "finishOrSwap": "Termina la serie actual o usa «Cambiar»."
   },
   "notif": {
+    "restTitle": "Descanso",
     "countdownChannel": "Cuenta atrás de descanso",
     "doneChannel": "Fin del descanso",
     "doneTitle": "Descanso terminado"

@@ -1625,6 +1625,7 @@ class _Translations$session$notif$de extends Translations$session$notif$en {
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
+	@override String get restTitle => 'Erholung';
 	@override String get countdownChannel => 'Erholungs-Countdown';
 	@override String get doneChannel => 'Erholung beendet';
 	@override String get doneTitle => 'Erholung vorbei';
@@ -1659,6 +1660,7 @@ class _Translations$settings$rows$de extends Translations$settings$rows$en {
 	@override String get contact => 'Kontakt & Feedback';
 	@override String get language => 'Sprache';
 	@override String get weightUnit => 'Gewichtseinheit';
+	@override String get keepScreenOn => 'Display im Training anlassen';
 	@override String get changePassword => 'Passwort ändern';
 	@override String get deleteAccount => 'Mein Konto löschen';
 }
@@ -3004,6 +3006,7 @@ extension on TranslationsDe {
 			'session.toast.validateOneSet' => 'Bestätige mindestens einen Satz, bevor du beendest.',
 			'session.toast.sessionSaved' => 'Training gespeichert! 🎉',
 			'session.toast.finishOrSwap' => 'Beende den aktuellen Satz oder nutze „Tauschen“.',
+			'session.notif.restTitle' => 'Erholung',
 			'session.notif.countdownChannel' => 'Erholungs-Countdown',
 			'session.notif.doneChannel' => 'Erholung beendet',
 			'session.notif.doneTitle' => 'Erholung vorbei',
@@ -3024,6 +3027,7 @@ extension on TranslationsDe {
 			'settings.rows.contact' => 'Kontakt & Feedback',
 			'settings.rows.language' => 'Sprache',
 			'settings.rows.weightUnit' => 'Gewichtseinheit',
+			'settings.rows.keepScreenOn' => 'Display im Training anlassen',
 			'settings.rows.changePassword' => 'Passwort ändern',
 			'settings.rows.deleteAccount' => 'Mein Konto löschen',
 			'settings.soon' => 'Bald',

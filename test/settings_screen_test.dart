@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:repster/core/theme/app_theme.dart';
 import 'package:repster/features/auth/application/auth_controller.dart';
 import 'package:repster/features/auth/domain/auth_user.dart';
@@ -11,6 +10,8 @@ import 'package:repster/features/settings/presentation/settings_screen.dart';
 import 'package:repster/features/templates/application/templates_controller.dart';
 import 'package:repster/features/templates/domain/template.dart';
 import 'package:repster/i18n/translations.g.dart';
+import 'package:repster/shared/widgets/app_switch.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _OkAuth extends AuthController {
   @override
@@ -70,6 +71,21 @@ class _EmptyHistory extends HistoryController {
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('the keep-screen-on choice is remembered', (tester) async {
+    await _pump(tester, _OkAuth.new);
+    AppSwitch toggle() => tester.widget(find.byType(AppSwitch));
+    expect(toggle().on, isFalse);
+
+    await tester.tap(find.byType(AppSwitch));
+    await tester.pumpAndSettle();
+
+    expect(toggle().on, isTrue);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('keep_screen_on'), isTrue);
+  });
+
   testWidgets('a loaded user gets the profile card', (tester) async {
     await _pump(tester, _OkAuth.new);
 

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'package:repster/core/device/keep_screen_on.dart';
 import 'package:repster/core/error/humanize_error.dart';
 import 'package:repster/core/router/routes.dart';
 import 'package:repster/core/theme/app_colors.dart';
@@ -20,6 +21,7 @@ import 'package:repster/i18n/translations.g.dart';
 import 'package:repster/shared/animation/staggered_list.dart';
 import 'package:repster/shared/widgets/app_button.dart';
 import 'package:repster/shared/widgets/app_dialog.dart';
+import 'package:repster/shared/widgets/app_switch.dart';
 import 'package:repster/shared/widgets/app_toast.dart';
 import 'package:repster/shared/widgets/edge_lit_surface.dart';
 import 'package:repster/shared/widgets/glow_scaffold.dart';
@@ -137,6 +139,13 @@ class SettingsScreen extends ConsumerWidget {
                   label: t.settings.rows.weightUnit,
                   hint: context.weightUnit.symbol,
                   onTap: () => showWeightUnitPicker(context),
+                ),
+                _SettingsRow(
+                  icon: LucideIcons.sun,
+                  tint: AppColors.accentAmber,
+                  label: t.settings.rows.keepScreenOn,
+                  toggled: ref.watch(keepScreenOnProvider),
+                  onTap: () => ref.read(keepScreenOnProvider.notifier).toggle(),
                 ),
                 _SettingsRow(
                   icon: LucideIcons.shield,
@@ -412,7 +421,8 @@ class _RowDivider extends StatelessWidget {
   );
 }
 
-/// A settings-group row: icon chip, label, optional badge/hint, and chevron.
+/// A settings-group row: icon chip, label, optional badge/hint, and chevron —
+/// or a switch when [toggled] is set.
 class _SettingsRow extends StatelessWidget {
   const _SettingsRow({
     required this.icon,
@@ -421,6 +431,7 @@ class _SettingsRow extends StatelessWidget {
     required this.onTap,
     this.badge,
     this.hint,
+    this.toggled,
   });
 
   final IconData icon;
@@ -429,12 +440,14 @@ class _SettingsRow extends StatelessWidget {
   final VoidCallback onTap;
   final int? badge;
   final String? hint;
+  final bool? toggled;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final badge = this.badge;
     final hint = this.hint;
+    final toggled = this.toggled;
     return Pressable(
       onTap: onTap,
       scale: 1,
@@ -474,11 +487,14 @@ class _SettingsRow extends StatelessWidget {
                   ),
                 ),
               ),
-            Icon(
-              LucideIcons.chevronRight,
-              size: 16,
-              color: scheme.textTertiary,
-            ),
+            if (toggled != null)
+              AppSwitch(on: toggled)
+            else
+              Icon(
+                LucideIcons.chevronRight,
+                size: 16,
+                color: scheme.textTertiary,
+              ),
           ],
         ),
       ),

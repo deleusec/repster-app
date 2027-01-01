@@ -19,6 +19,7 @@
     "contact": "Contact & Feedback",
     "language": "Language",
     "weightUnit": "Weight unit",
+    "keepScreenOn": "Keep screen on in session",
     "changePassword": "Change my password",
     "deleteAccount": "Delete my account"
   },

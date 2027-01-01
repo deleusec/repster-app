@@ -2398,6 +2398,9 @@ class Translations$session$notif$en {
 
 	// Translations
 
+	/// en: 'Rest'
+	String get restTitle => 'Rest';
+
 	/// en: 'Rest countdown'
 	String get countdownChannel => 'Rest countdown';
 
@@ -2463,6 +2466,9 @@ class Translations$settings$rows$en {
 
 	/// en: 'Weight unit'
 	String get weightUnit => 'Weight unit';
+
+	/// en: 'Keep screen on in session'
+	String get keepScreenOn => 'Keep screen on in session';
 
 	/// en: 'Change my password'
 	String get changePassword => 'Change my password';
@@ -4199,6 +4205,7 @@ extension on Translations {
 			'session.toast.validateOneSet' => 'Complete at least one set before finishing.',
 			'session.toast.sessionSaved' => 'Session saved! 🎉',
 			'session.toast.finishOrSwap' => 'Finish the current set or use “Swap”.',
+			'session.notif.restTitle' => 'Rest',
 			'session.notif.countdownChannel' => 'Rest countdown',
 			'session.notif.doneChannel' => 'Rest finished',
 			'session.notif.doneTitle' => 'Rest\'s over',
@@ -4219,6 +4226,7 @@ extension on Translations {
 			'settings.rows.contact' => 'Contact & Feedback',
 			'settings.rows.language' => 'Language',
 			'settings.rows.weightUnit' => 'Weight unit',
+			'settings.rows.keepScreenOn' => 'Keep screen on in session',
 			'settings.rows.changePassword' => 'Change my password',
 			'settings.rows.deleteAccount' => 'Delete my account',
 			'settings.soon' => 'Soon',

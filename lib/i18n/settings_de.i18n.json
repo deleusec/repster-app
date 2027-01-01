@@ -19,6 +19,7 @@
     "contact": "Kontakt & Feedback",
     "language": "Sprache",
     "weightUnit": "Gewichtseinheit",
+    "keepScreenOn": "Display im Training anlassen",
     "changePassword": "Passwort ändern",
     "deleteAccount": "Mein Konto löschen"
   },

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'package:repster/core/device/keep_screen_on.dart';
 import 'package:repster/core/router/routes.dart';
 import 'package:repster/core/theme/app_colors.dart';
 import 'package:repster/core/theme/app_text.dart';
@@ -83,6 +84,11 @@ class _SessionScreenState extends ConsumerState<SessionScreen>
   void initState() {
     super.initState();
     _restNotifier = ref.read(restNotifierProvider);
+    ref.listenManual(
+      keepScreenOnProvider,
+      (_, on) => holdScreenOn(on: on),
+      fireImmediately: true,
+    );
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (_bootstrapped) return;
@@ -96,6 +102,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();
+    holdScreenOn(on: false);
     _restNotifier
       ..cancel()
       ..cancelRestDone();
@@ -156,7 +163,10 @@ class _SessionScreenState extends ConsumerState<SessionScreen>
       // below zero once the rest runs out, like the overlay.
       if (endsAt != _notifiedRestEnd) {
         _notifiedRestEnd = endsAt;
-        _restNotifier.show(endsAt: endsAt);
+        _restNotifier.show(
+          startedAt: state.restStartedAt ?? now,
+          endsAt: endsAt,
+        );
       }
       if (state.restSecondsLeftAt(now) > 0) {
         // Re-armed while time is left, so a finished rest extended with +30s

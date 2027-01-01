@@ -176,6 +176,7 @@
     "finishOrSwap": "Beende den aktuellen Satz oder nutze „Tauschen“."
   },
   "notif": {
+    "restTitle": "Erholung",
     "countdownChannel": "Erholungs-Countdown",
     "doneChannel": "Erholung beendet",
     "doneTitle": "Erholung vorbei"

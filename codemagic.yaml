@@ -5,7 +5,7 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 60
     integrations:
-      app_store_connect: repster # nom donné à la clé API dans Codemagic
+      app_store_connect: Repster # nom donné à la clé API dans Codemagic
     environment:
       flutter: 3.38.8
       # Xcode 27 exige le cycle de vie UIScene : sans migration, l'app plante au démarrage.
